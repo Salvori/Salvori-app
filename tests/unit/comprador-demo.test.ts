@@ -63,6 +63,7 @@ describe("geocodificación con Nominatim", () => {
     vi.stubGlobal("fetch", fetchFalso);
     vi.stubEnv("SALVORI_GEOCODIFICADOR", "");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://salvori.example");
+    vi.stubEnv("GOOGLE_MAPS_API_KEY", "");
   });
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -76,7 +77,7 @@ describe("geocodificación con Nominatim", () => {
     const { geocodificar } = await import("@/lib/geocodificar");
     responde([{ lat: "2.4419", lon: "-76.6063", display_name: "Parque Caldas, Popayán" }]);
     const r = await geocodificar("  Parque   Caldas ");
-    expect(r).toEqual({ punto: { lat: 2.4419, lng: -76.6063 }, etiqueta: "Parque Caldas, Popayán" });
+    expect(r).toEqual({ punto: { lat: 2.4419, lng: -76.6063 }, etiqueta: "Parque Caldas, Popayán", precision: "exacta" });
 
     const [url, opciones] = fetchFalso.mock.calls[0];
     const u = new URL(url);
@@ -89,6 +90,27 @@ describe("geocodificación con Nominatim", () => {
 
     await geocodificar("parque caldas");
     expect(fetchFalso).toHaveBeenCalledTimes(1); // segunda vez, de la caché
+  });
+
+  it("con clave de Google usa Google, descarta «Popayán» entero y marca la precisión", async () => {
+    vi.stubEnv("GOOGLE_MAPS_API_KEY", "clave-prueba");
+    const { geocodificar } = await import("@/lib/geocodificar");
+    fetchFalso.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        status: "OK",
+        results: [
+          { formatted_address: "Popayán, Cauca", types: ["locality"], geometry: { location: { lat: 2.4419, lng: -76.6063 }, location_type: "APPROXIMATE" } },
+          { formatted_address: "Cl. 5 Nte. #6A-116, Popayán", types: ["street_address"], geometry: { location: { lat: 2.4512, lng: -76.6001 }, location_type: "ROOFTOP" } },
+        ],
+      }),
+    });
+    const r = await geocodificar("Cl. 5 Nte. #6a116, Comuna 1, Popayán, Cauca");
+    expect(r).toEqual({ punto: { lat: 2.4512, lng: -76.6001 }, etiqueta: "Cl. 5 Nte. #6A-116, Popayán", precision: "exacta" });
+    const u = new URL(fetchFalso.mock.calls[0][0]);
+    expect(u.origin + u.pathname).toBe("https://maps.googleapis.com/maps/api/geocode/json");
+    expect(u.searchParams.get("address")).toBe("Calle 5 Norte # 6A-116, Popayán, Cauca, Colombia");
+    expect(fetchFalso).toHaveBeenCalledTimes(1);
   });
 
   it("espera al menos 1 s entre peticiones", async () => {

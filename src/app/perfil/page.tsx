@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { LogOut, Star } from "lucide-react";
 import { Cabecera } from "@/components/cabecera";
 import { FormularioInteresados } from "@/components/formulario-interesados";
 import { borrarMiInscripcion } from "@/app/interesados/acciones";
+import { salir } from "@/app/mis-reservas/acciones";
 import { direccionGuardada } from "@/lib/direccion";
 import { formatCOP } from "@/lib/formato";
 import { rutaSegura, usuarioActual } from "@/lib/sesion";
@@ -55,23 +57,37 @@ async function Perfil({ searchParams }: { searchParams: Promise<{ primera?: stri
         </p>
       </section>
 
-      <section className="mb-6 rounded-2xl bg-card p-5 shadow-card" aria-labelledby="titulo-cumplimiento">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="titulo-cumplimiento" className="font-display text-lg font-bold text-primary">
-            Tu puntaje de cumplimiento
-          </h2>
-          <p className="font-display text-2xl font-extrabold text-primary">
-            {cumplimiento?.cerradas ? `${Number(cumplimiento.puntaje).toFixed(1).replace(".", ",")}/5` : "Nuevo"}
+      {/* El puntaje aparece desde la primera reserva cerrada (recogida, cancelada tras confirmar o no recogida). */}
+      {cumplimiento?.cerradas ? (
+        <section className="mb-6 rounded-2xl bg-card p-5 shadow-card" aria-labelledby="titulo-cumplimiento">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="titulo-cumplimiento" className="font-display text-lg font-bold text-primary">
+              Tu puntaje de cumplimiento
+            </h2>
+            <p className="flex items-center gap-1 font-display text-2xl font-extrabold text-primary">
+              <Star className="size-6 fill-accent text-accent" aria-hidden />
+              {Number(cumplimiento.puntaje).toFixed(1).replace(".", ",")}
+              <span className="text-base font-semibold text-muted-foreground">/5</span>
+            </p>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Es el promedio de tus últimas 10 reservas. Los negocios lo ven antes de aceptar tu pedido.
           </p>
-        </div>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Sale de tus últimas 10 reservas: recogida = 5, cancelada después de confirmada = 3, no recogida = 1. Los
-          negocios lo ven antes de aceptar.
-          {cumplimiento?.cerradas && Number(cumplimiento.puntaje) < 3 && cumplimiento.cerradas >= 3
-            ? " Mientras esté por debajo de 3, solo puedes tener una reserva activa a la vez."
-            : ""}
-        </p>
-      </section>
+          <ul className="mt-3 space-y-2 text-sm">
+            {REGLAS_PUNTAJE.map((r) => (
+              <li key={r.texto} className="flex items-center gap-3">
+                <Estrellas n={r.estrellas} />
+                <span>{r.texto}</span>
+              </li>
+            ))}
+          </ul>
+          {Number(cumplimiento.puntaje) < 3 && cumplimiento.cerradas >= 3 && (
+            <p className="mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-sm font-semibold text-destructive">
+              Mientras tu puntaje esté por debajo de 3 estrellas, solo puedes tener una reserva activa a la vez.
+            </p>
+          )}
+        </section>
+      ) : null}
 
       <section className="mb-6 rounded-2xl bg-card p-5 shadow-card">
         <FormularioNombre nombre={nombre} />
@@ -110,7 +126,33 @@ async function Perfil({ searchParams }: { searchParams: Promise<{ primera?: stri
           </>
         )}
       </section>
+
+      <form action={salir} className="mt-8">
+        <button
+          type="submit"
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-destructive/40 py-3 font-display font-bold text-destructive"
+        >
+          <LogOut className="size-4" aria-hidden /> Cerrar sesión
+        </button>
+        <p className="mt-2 text-center text-xs text-muted-foreground">Entraste como {usuario.email}</p>
+      </form>
     </>
+  );
+}
+
+const REGLAS_PUNTAJE = [
+  { estrellas: 5, texto: "Recogiste tu pedido" },
+  { estrellas: 3, texto: "Cancelaste después de que el negocio confirmó" },
+  { estrellas: 1, texto: "No llegaste a recoger" },
+];
+
+function Estrellas({ n }: { n: number }) {
+  return (
+    <span className="flex shrink-0" role="img" aria-label={`${n} de 5 estrellas`}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Star key={i} className={`size-4 ${i <= n ? "fill-accent text-accent" : "fill-transparent text-muted-foreground/40"}`} aria-hidden />
+      ))}
+    </span>
   );
 }
 
