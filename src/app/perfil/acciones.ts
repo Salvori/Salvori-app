@@ -8,7 +8,7 @@ import type { Punto } from "@/lib/ofertas";
 import { rutaSegura, usuarioActual } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 
-export type ResultadoBusqueda = { punto: Punto; etiqueta: string } | { error: string };
+export type ResultadoBusqueda = { punto: Punto; etiqueta: string; precision: "exacta" | "aproximada" } | { error: string };
 
 const textoDireccion = z.string().trim().min(3, "Escribe tu dirección.").max(200, "La dirección es muy larga.");
 
@@ -22,8 +22,8 @@ export async function buscarDireccion(direccion: string): Promise<ResultadoBusqu
   return {
     error:
       r.error === "sin-resultado"
-        ? "No encontramos esa dirección en Popayán. Mueve el pin en el mapa hasta tu casa."
-        : "No pudimos buscar la dirección ahora. Ubica tu casa moviendo el pin en el mapa.",
+        ? "No encontramos esa dirección en Popayán. Usa tu ubicación actual o mueve el pin hasta tu casa."
+        : "No pudimos buscar la dirección ahora. Usa tu ubicación actual o mueve el pin hasta tu casa.",
   };
 }
 
