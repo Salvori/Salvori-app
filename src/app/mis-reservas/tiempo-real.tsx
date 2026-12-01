@@ -25,7 +25,16 @@ export function TiempoReal({ compradorId, hayEnCurso }: { compradorId: string; h
           { event: "*", schema: "public", table: "reservas", filter: `comprador_id=eq.${compradorId}` },
           () => router.refresh(),
         )
-        .subscribe();
+        .subscribe((estado) => {
+          if (!activo) return;
+          if (estado === "SUBSCRIBED") {
+            // Lo que cambió mientras el canal se conectaba no llega por el socket: se recoge con un refresco.
+            router.refresh();
+            document.documentElement.dataset.tiempoReal = "conectado";
+          } else {
+            delete document.documentElement.dataset.tiempoReal;
+          }
+        });
     })();
 
     const alVolver = () => document.visibilityState === "visible" && router.refresh();
@@ -34,6 +43,7 @@ export function TiempoReal({ compradorId, hayEnCurso }: { compradorId: string; h
 
     return () => {
       activo = false;
+      delete document.documentElement.dataset.tiempoReal;
       document.removeEventListener("visibilitychange", alVolver);
       if (respaldo) window.clearInterval(respaldo);
       supabase.removeChannel(canal);
