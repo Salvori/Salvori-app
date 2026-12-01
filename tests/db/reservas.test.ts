@@ -172,6 +172,26 @@ describe.skipIf(!hayStaging)("reservas en staging", { timeout: 60_000 }, () => {
     expect(data?.estado).toBe("no_recogida");
     expect(data?.no_recogida_en).not.toBeNull();
   });
+  it("se puede reservar antes de que empiece la recogida, pero no cuando ya terminó", async () => {
+    const [comprador, dueno] = await Promise.all([esc.usuario("comprador"), esc.usuario("negocio")]);
+    const oferta = await esc.oferta(await esc.negocio(dueno));
+    const ahora = Date.now();
+    // Recogida dentro de 2 a 4 horas: reservar ya es válido.
+    await admin
+      .from("ofertas")
+      .update({ recogida_desde: new Date(ahora + 2 * 3600_000).toISOString(), recogida_hasta: new Date(ahora + 4 * 3600_000).toISOString() })
+      .eq("id", oferta);
+    const antes = await reservar(comprador, oferta);
+    expect(antes.error).toBeNull();
+    // Ventana terminada: se rechaza.
+    await admin
+      .from("ofertas")
+      .update({ recogida_desde: new Date(ahora - 4 * 3600_000).toISOString(), recogida_hasta: new Date(ahora - 3600_000).toISOString() })
+      .eq("id", oferta);
+    const despues = await reservar(comprador, oferta);
+    expect(despues.error?.message).toMatch(/ya terminó/);
+  });
+
   it("mis_reservas devuelve solo las propias, con la oferta y el negocio", async () => {
     const [a, b, dueno] = await Promise.all([esc.usuario("comprador"), esc.usuario("comprador"), esc.usuario("negocio")]);
     const oferta = await esc.oferta(await esc.negocio(dueno));

@@ -157,7 +157,7 @@ async function Lista({ searchParams }: { searchParams: Promise<Busqueda> }) {
                   )}
                 </ul>
                 {estado === "entregada" && (
-                  <p className="mt-3 text-sm font-semibold text-primary">
+                  <p className="mt-3 rounded-2xl bg-accent/15 px-4 py-2.5 font-display text-2xl font-extrabold text-mandarina-texto">
                     Ahorraste {formatCOP((r.precio_habitual_unitario - r.precio_unitario) * r.cantidad)}
                   </p>
                 )}
