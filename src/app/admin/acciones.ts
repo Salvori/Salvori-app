@@ -155,18 +155,6 @@ export async function desvincularUsuario(form: FormData) {
   revalidatePath(`/admin/negocios/${d.data.negocioId}`);
 }
 
-/** Convierte un enlace de Google Maps en coordenadas (solo admin; solo sigue redirecciones de Google). */
-export async function ubicarConEnlace(enlace: string): Promise<{ lat: number; lng: number } | { error: string }> {
-  if (!(await esAdmin())) return { error: "Solo el equipo Salvori puede hacer esto." };
-  const { esEnlaceGoogleMaps, resolverEnlaceMaps } = await import("@/lib/enlace-maps");
-  if (!esEnlaceGoogleMaps(enlace)) return { error: "Pega un enlace de Google Maps (empieza por https://maps.app.goo.gl/ o https://www.google.com/maps/)." };
-  try {
-    const p = await resolverEnlaceMaps(enlace);
-    return p ?? { error: "Ese enlace no trae la ubicación. En Google Maps abre el lugar, toca «Compartir» y copia ese enlace." };
-  } catch {
-    return { error: "No pudimos abrir el enlace. Intenta de nuevo o mueve el pin a mano." };
-  }
-}
 
 const esquemaEliminar = z.object({ negocioId: z.uuid(), nombre: z.string(), confirmacion: z.string() });
 

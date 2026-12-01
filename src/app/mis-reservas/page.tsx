@@ -37,8 +37,9 @@ type Busqueda = { nueva?: string; origen?: string };
 async function Lista({ searchParams }: { searchParams: Promise<Busqueda> }) {
   const { usuario, roles } = await rolesActuales();
   if (!usuario) redirect("/entrar?next=/mis-reservas");
-  // El equipo Salvori no tiene vistas de comprador.
+  // El equipo Salvori y los negocios no tienen vistas de comprador.
   if (roles.includes("admin")) redirect("/admin");
+  if (roles.includes("negocio")) redirect("/negocio");
   const { nueva, origen: origenNueva } = await searchParams;
 
   const supabase = await createClient();

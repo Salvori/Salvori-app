@@ -1,10 +1,15 @@
-// Marca provisional en texto. Cuando Dicson copie el logo del prototipo en
-// public/brand/logo-principal.png (ver public/brand/README.md), se cambia por
-// <Image src="/brand/logo-principal.png" ... />. No redibujar el logo.
-export function Marca() {
+import Image from "next/image";
+import logo from "../../public/brand/logo-principal.png";
+
+// Logo oficial de Salvori (archivo original de la marca, recortado y optimizado). No redibujarlo.
+export function Marca({ alto = 36 }: { alto?: number }) {
   return (
-    <span className="font-display text-2xl font-extrabold tracking-tight text-primary">
-      Salvori
-    </span>
+    <Image
+      src={logo}
+      alt="Salvori"
+      priority
+      style={{ height: alto, width: "auto" }}
+      sizes={`${Math.round((alto * logo.width) / logo.height)}px`}
+    />
   );
 }

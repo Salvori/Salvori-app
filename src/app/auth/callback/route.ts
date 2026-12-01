@@ -42,7 +42,12 @@ export async function GET(request: NextRequest) {
       supabase.from("user_roles").select("role").eq("user_id", data.user.id),
       supabase.from("direcciones_comprador").select("user_id").eq("user_id", data.user.id).maybeSingle(),
     ]);
-    const soloComprador = (roles ?? []).every((r) => r.role === "comprador");
+    const lista = (roles ?? []).map((r) => r.role);
+    // Negocio y admin entran directo a su panel cuando el enlace iba al inicio (o a una vista de comprador).
+    const destinoComprador = siguiente === "/" || siguiente.startsWith("/perfil") || siguiente.startsWith("/mis-reservas");
+    if (destinoComprador && lista.includes("admin")) return NextResponse.redirect(new URL("/admin", url.origin));
+    if (destinoComprador && lista.includes("negocio")) return NextResponse.redirect(new URL("/negocio", url.origin));
+    const soloComprador = lista.every((r) => r === "comprador");
     if (soloComprador && !error && !direccion && !siguiente.startsWith("/perfil")) {
       return NextResponse.redirect(new URL(`/perfil?primera=1&next=${encodeURIComponent(siguiente)}`, url.origin));
     }

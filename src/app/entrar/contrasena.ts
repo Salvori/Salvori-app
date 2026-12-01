@@ -25,7 +25,15 @@ export async function entrarConContrasena(_p: EstadoContrasena, form: FormData):
   if (!datos.success) return { error: datos.error.issues[0]?.message ?? "Revisa los datos." };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email: datos.data.email, password: datos.data.password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email: datos.data.email, password: datos.data.password });
   if (error) return { error: "Correo o contraseña incorrectos." };
-  redirect(rutaSegura(datos.data.siguiente));
+  const siguiente = rutaSegura(datos.data.siguiente);
+  // Igual que el enlace: negocio y admin van a su panel si iban al inicio.
+  if (siguiente === "/") {
+    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
+    const lista = (roles ?? []).map((r) => r.role);
+    if (lista.includes("admin")) redirect("/admin");
+    if (lista.includes("negocio")) redirect("/negocio");
+  }
+  redirect(siguiente);
 }

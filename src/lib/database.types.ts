@@ -732,6 +732,20 @@ export type Database = {
         }[]
       }
       dar_de_baja_interesado: { Args: { token: string }; Returns: boolean }
+      editar_mi_negocio: {
+        Args: {
+          p_categoria: Database["public"]["Enums"]["categoria"]
+          p_descripcion: string
+          p_direccion: string
+          p_horario: Json
+          p_lat: number
+          p_lng: number
+          p_negocio_id: string
+          p_nombre: string
+          p_telefono: string
+        }
+        Returns: undefined
+      }
       editar_oferta: {
         Args: {
           p_categoria: Database["public"]["Enums"]["categoria"]
