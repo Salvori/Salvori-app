@@ -23,7 +23,7 @@ const titulo = "Salvori — Ofertas de comida cerca de ti";
 const descripcion =
   "Reserva ofertas de panaderías, cafés y restaurantes cerca de ti en Popayán y recógelas en el local.";
 
-// Íconos: src/app/icon.svg, favicon.ico y apple-icon.png (convención de archivos de
+// Íconos: src/app/icon.png, favicon.ico y apple-icon.png (convención de archivos de
 // Next, generados con scripts/generar-iconos.mjs). Imagen social: opengraph-image.tsx.
 export const metadata: Metadata = {
   metadataBase: new URL(urlSitio()),
