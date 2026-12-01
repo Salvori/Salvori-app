@@ -91,6 +91,34 @@ export type Database = {
           },
         ]
       }
+      chequeos_disponibilidad: {
+        Row: {
+          codigo: number | null
+          creado_en: string
+          detalle: string | null
+          id: number
+          ms: number | null
+          ok: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          codigo?: number | null
+          creado_en?: string
+          detalle?: string | null
+          id?: never
+          ms?: number | null
+          ok: boolean
+        }
+        Update: {
+          codigo?: number | null
+          creado_en?: string
+          detalle?: string | null
+          id?: never
+          ms?: number | null
+          ok?: boolean
+        }
+        Relationships: []
+      }
       direcciones_comprador: {
         Row: {
           actualizado_en: string
@@ -688,6 +716,36 @@ export type Database = {
         }
         Relationships: []
       }
+      visitas_negocio: {
+        Row: {
+          canal: string
+          creado_en: string
+          id: number
+          negocio_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          canal?: string
+          creado_en?: string
+          id?: never
+          negocio_id: string
+        }
+        Update: {
+          canal?: string
+          creado_en?: string
+          id?: never
+          negocio_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visitas_negocio_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -830,6 +888,31 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      metricas_negocios: {
+        Args: { p_desde?: string; p_hasta?: string }
+        Returns: {
+          activo: boolean
+          ahorro_compradores: number
+          calificacion_promedio: number | null
+          calificaciones: number
+          canceladas: number
+          confirmadas: number
+          entregadas: number
+          es_prueba: boolean
+          ingresos: number
+          negocio_id: string
+          no_recogidas: number
+          nombre: string
+          rechazadas: number
+          reservas: number
+          reservas_kit: number
+          slug: string
+          unidades_entregadas: number
+          visitas_ficha: number
+          visitas_kit: number
+          vistas_ofertas: number
+        }[]
+      }
       mis_reservas: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -910,6 +993,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      registrar_visita_negocio: {
+        Args: { p_canal?: string; p_slug: string }
+        Returns: undefined
+      }
       registrar_vista: {
         Args: { oferta_id: string; origen?: string }
         Returns: undefined
@@ -938,6 +1025,17 @@ export type Database = {
           recogida_hasta: string
           solicitada_en: string
           titulo: string
+        }[]
+      }
+      resumen_disponibilidad: {
+        Args: { p_desde?: string }
+        Returns: {
+          chequeos: number
+          exitosos: number
+          ms_promedio: number | null
+          porcentaje: number | null
+          ultima_falla: string | null
+          ultimo_chequeo: string | null
         }[]
       }
       resumen_calificaciones: {

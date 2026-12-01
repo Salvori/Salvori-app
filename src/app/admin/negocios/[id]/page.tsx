@@ -11,6 +11,7 @@ import { SubirLogo } from "@/components/subir-logo";
 import { FormularioNegocio } from "../formulario-negocio";
 import { VincularUsuario } from "./vincular-usuario";
 import { EliminarNegocio } from "./eliminar-negocio";
+import { EnlacesQR } from "./enlaces-qr";
 
 export const metadata: Metadata = { title: "Editar negocio" };
 
@@ -65,6 +66,8 @@ export default async function EditarNegocio(props: PageProps<"/admin/negocios/[i
           </Link>
         </p>
       </section>
+
+      {!n.es_prueba && <EnlacesQR slug={n.slug} nombre={n.nombre} />}
 
       <section className="mb-8 rounded-2xl bg-card p-5 shadow-card" aria-labelledby="titulo-operadores">
         <h3 id="titulo-operadores" className="font-display text-lg font-bold text-primary">
