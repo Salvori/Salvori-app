@@ -13,7 +13,7 @@
     "test:e2e": "playwright test",
     "test:db": "vitest run tests/db",
     "usuarios:prueba": "node --env-file=.env.local scripts/usuarios-prueba.mjs",
-    "db:types": "supabase gen types typescript --project-id ekdpnsrigbpdnbwioozv --schema public > src/lib/database.types.ts",
+    "db:types": "npx supabase gen types typescript --project-id ekdpnsrigbpdnbwioozv --schema public > src/lib/database.types.ts",
     "demo:crear": "node --env-file=.env.local scripts/oferta-demo.mjs crear",
     "demo:borrar": "node --env-file=.env.local scripts/oferta-demo.mjs borrar",
     "demo:negocio": "node --env-file=.env.local scripts/oferta-demo.mjs negocio"
