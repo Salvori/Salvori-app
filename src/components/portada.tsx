@@ -1,13 +1,22 @@
-import { BadgeCheck, Camera, Clock, Coffee, Croissant, MapPin, QrCode, ReceiptText, Store, Ticket, TrendingUp, Wallet } from "lucide-react";
+import Image from "next/image";
+import { BadgeCheck, CakeSlice, Camera, Clock, Coffee, Croissant, CupSoda, MapPin, QrCode, ReceiptText, Store, Ticket, TrendingUp, Wallet } from "lucide-react";
 
-/** Negocios del piloto (14 nov 2026). Quitar o editar aquí si alguno no autoriza aparecer. */
+/**
+ * Negocios del piloto (14 nov 2026; Burger al Cubo salió el 30 nov). Quitar o editar aquí si alguno no autoriza aparecer.
+ * Si el negocio ya tiene logo en Salvori se muestra; si no, un ícono de su tipo de comida.
+ */
 export const NEGOCIOS_PILOTO = [
-  { nombre: "Historia Colonial", tipo: "Pastelería y brunch" },
-  { nombre: "Panadería y Pastelería La Segunda", tipo: "Panadería" },
-  { nombre: "WaffCake", tipo: "Wafflería" },
-  { nombre: "Burger al Cubo", tipo: "Comida rápida" },
-  { nombre: "Avena Plus", tipo: "Avena y tortas" },
+  { nombre: "Historia Colonial", tipo: "Pastelería y brunch", icono: Coffee },
+  { nombre: "Panadería y Pastelería La Segunda", tipo: "Panadería", icono: Croissant },
+  { nombre: "WaffCake", tipo: "Wafflería", icono: CakeSlice },
+  { nombre: "Avena Plus", tipo: "Avena y tortas", icono: CupSoda },
 ];
+
+/** «WAFFCAKE», «Waffcake » y «WaffCake» son el mismo negocio. */
+export const claveNombre = (n: string) =>
+  n.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+import { LogoNegocio } from "./logo-negocio";
 
 const contenedor = "mx-auto max-w-5xl px-5";
 
@@ -16,24 +25,26 @@ export function EjemploCombo() {
   return (
     <div className="relative mx-auto w-full max-w-sm" aria-label="Ejemplo de combo y ticket de reserva">
       <article className="rounded-2xl bg-card p-4 shadow-card ring-1 ring-border">
-        <div className="relative flex h-36 items-end rounded-xl bg-secondary p-3">
-          <div className="absolute inset-0 flex items-center justify-center gap-3 text-primary/25" aria-hidden>
-            <Coffee className="size-14" />
-            <Croissant className="size-14" />
-          </div>
-          <span className="absolute left-3 top-3 rounded-full bg-accent px-3 py-1 font-display text-sm font-extrabold text-accent-foreground">
-            −20 %
+        {/* Foto de muestra (Unsplash, licencia libre): el ejemplo es ilustrativo; las ofertas reales llevan foto del negocio. */}
+        <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-secondary">
+          <Image
+            src="/portada/combo-hamburguesa.webp"
+            alt="Hamburguesa doble con queso, tomate y lechuga"
+            fill
+            priority
+            sizes="(min-width: 768px) 384px, 90vw"
+            className="object-cover"
+          />
+          <span className="absolute left-3 top-3 rounded-full bg-accent px-3 py-1 font-display text-sm font-extrabold text-accent-foreground shadow-card">
+            −25 %
           </span>
-          <span className="absolute right-3 top-3 rounded-full bg-card px-2.5 py-1 text-xs font-semibold text-primary">Combo</span>
-          <span className="relative inline-flex items-center gap-1 rounded-full bg-card/90 px-2.5 py-1 text-xs font-semibold text-muted-foreground">
-            <Camera className="size-3.5" aria-hidden /> Foto real del negocio
-          </span>
+          <span className="absolute right-3 top-3 rounded-full bg-card px-2.5 py-1 text-xs font-semibold text-primary shadow-card">Combo</span>
         </div>
-        <h3 className="mt-3 font-display text-lg font-extrabold text-foreground">Café con pandebono x2</h3>
-        <p className="text-sm text-muted-foreground">Panadería de tu barrio · 350 m</p>
+        <h3 className="mt-3 font-display text-lg font-extrabold tracking-tight text-foreground">Hamburguesa doble + papas</h3>
+        <p className="text-sm text-muted-foreground">Comida rápida de tu barrio · 350 m</p>
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="font-display text-2xl font-extrabold text-primary">$ 8.000</span>
-          <span className="text-sm text-muted-foreground line-through">$ 10.000</span>
+          <span className="font-display text-2xl font-extrabold text-primary">$ 18.000</span>
+          <span className="text-sm text-muted-foreground line-through">$ 24.000</span>
           <span className="ml-auto text-sm font-semibold text-mandarina-texto">quedan 3</span>
         </div>
       </article>
@@ -111,21 +122,33 @@ export function Confianza() {
   );
 }
 
-export function NegociosAliados() {
+export function NegociosAliados({ logos = {} }: { logos?: Record<string, string> }) {
   return (
-    <section className="py-14" aria-labelledby="titulo-aliados">
-      <div className={contenedor}>
-        <h2 id="titulo-aliados" className="font-display text-3xl font-extrabold text-primary md:text-4xl">
+    <section className="py-16" aria-labelledby="titulo-aliados">
+      <div className={`${contenedor} text-center`}>
+        <h2 id="titulo-aliados" className="font-display text-3xl font-extrabold tracking-tight text-primary md:text-4xl">
           Los primeros en Salvori
         </h2>
-        <p className="mt-2 max-w-xl text-muted-foreground">Negocios de Popayán que arrancan el piloto con sus combos.</p>
-        <ul className="mt-6 flex flex-wrap gap-3">
-          {NEGOCIOS_PILOTO.map((n) => (
-            <li key={n.nombre} className="rounded-full bg-card px-4 py-2 ring-1 ring-border">
-              <span className="font-display font-extrabold text-foreground">{n.nombre}</span>
-              <span className="ml-2 text-sm text-muted-foreground">{n.tipo}</span>
-            </li>
-          ))}
+        <p className="mx-auto mt-2 max-w-xl text-muted-foreground">Negocios de Popayán que arrancan el piloto con sus combos.</p>
+        <ul className="mx-auto mt-8 flex max-w-4xl flex-wrap justify-center gap-3 sm:gap-4">
+          {NEGOCIOS_PILOTO.map(({ nombre, tipo, icono: Icono }) => {
+            const logo = logos[claveNombre(nombre)];
+            return (
+              <li key={nombre} className="flex w-[calc(50%-0.375rem)] flex-col items-center gap-3 rounded-2xl bg-card p-4 shadow-card ring-1 ring-border sm:w-44 sm:p-5">
+                {logo ? (
+                  <LogoNegocio nombre={nombre} logo={logo} tamano="lg" />
+                ) : (
+                  <span className="grid size-20 place-items-center rounded-full bg-secondary text-primary" aria-hidden>
+                    <Icono className="size-9" />
+                  </span>
+                )}
+                <span>
+                  <span className="block font-display font-extrabold leading-tight text-foreground">{nombre}</span>
+                  <span className="mt-0.5 block text-sm text-muted-foreground">{tipo}</span>
+                </span>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>
@@ -157,7 +180,7 @@ export function ParaNegocios({ contacto, precios }: { contacto: string; precios?
             href={contacto}
             className="mt-6 inline-flex rounded-full bg-accent px-6 py-3 font-display text-lg font-extrabold text-accent-foreground"
           >
-            Quiero publicar mis combos
+            Abrir mi negocio en Salvori
           </a>
         </div>
         <ul className="grid gap-3">
