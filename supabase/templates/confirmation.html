@@ -1,21 +1,58 @@
 <!doctype html>
 <html lang="es-CO">
-  <body style="margin:0;padding:0;background:#F8F5EA;font-family:'Source Sans 3',Arial,sans-serif;color:#242824;">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Confirma tu correo y entra a Salvori</title>
+  </head>
+  <body style="margin:0;padding:0;background:#F8F5EA;font-family:'Source Sans 3',Arial,Helvetica,sans-serif;color:#242824;">
+    <!-- Texto de vista previa en la bandeja de entrada -->
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Bienvenido a Salvori: confirma tu correo y empieza a ahorrar en combos cerca de ti.</div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F8F5EA;padding:32px 16px;">
       <tr>
         <td align="center">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FDFCF7;border-radius:24px;padding:32px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FDFCF7;border-radius:24px;overflow:hidden;">
+            <!-- Franja de marca -->
             <tr>
-              <td>
-                <p style="margin:0 0 24px;font-family:Manrope,Arial,sans-serif;font-size:24px;font-weight:800;color:#174C3C;">Salvori</p>
-                <h1 style="margin:0 0 12px;font-family:Manrope,Arial,sans-serif;font-size:22px;font-weight:800;color:#174C3C;">Confirma tu correo</h1>
-                <p style="margin:0 0 24px;font-size:16px;line-height:1.5;">Bienvenido a Salvori. Toca el botón para confirmar tu correo y entrar.</p>
-                <p style="margin:0 0 24px;">
-                  <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email"
-                     style="display:inline-block;background:#174C3C;color:#F8F5EA;text-decoration:none;font-family:Manrope,Arial,sans-serif;font-weight:700;padding:14px 28px;border-radius:999px;">Confirmar y entrar</a>
+              <td style="background:#174C3C;padding:22px 32px;">
+                <span style="font-family:Manrope,Arial,Helvetica,sans-serif;font-size:26px;font-weight:800;color:#F8F5EA;letter-spacing:-0.5px;">Salvori</span>
+                <span style="display:inline-block;margin-left:8px;width:10px;height:10px;border-radius:50%;background:#F57A35;"></span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:32px;">
+                <h1 style="margin:0 0 12px;font-family:Manrope,Arial,Helvetica,sans-serif;font-size:24px;line-height:1.25;font-weight:800;color:#174C3C;">¡Bienvenido a Salvori!</h1>
+                <p style="margin:0 0 24px;font-size:17px;line-height:1.55;">
+                  Confirma tu correo con el botón y listo: ya puedes reservar combos con descuento de negocios de Popayán y recogerlos con tu código.
+                  <br /><br />No necesitas contraseña: cada vez que quieras entrar te enviamos un enlace como este.
                 </p>
-                <p style="margin:0 0 8px;font-size:14px;color:#56605A;">El enlace sirve una sola vez y vence en 1 hora. Si no lo pediste, ignora este correo.</p>
-                <p style="margin:24px 0 0;font-size:14px;color:#56605A;">Lo bueno se aprovecha. · Popayán</p>
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
+                  <tr>
+                    <td style="border-radius:999px;background:#174C3C;">
+                      <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email"
+                         style="display:inline-block;padding:16px 36px;font-family:Manrope,Arial,Helvetica,sans-serif;font-size:17px;font-weight:800;color:#F8F5EA;text-decoration:none;border-radius:999px;">Confirmar y entrar</a>
+                    </td>
+                  </tr>
+                </table>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;background:#F8F5EA;border-radius:16px;">
+                  <tr>
+                    <td style="padding:14px 16px;font-size:15px;line-height:1.5;">
+                      <strong style="color:#174C3C;">Importante:</strong> el enlace sirve <strong>una sola vez</strong> y vence en <strong>1 hora</strong>. Si se vence, pide otro en salvori.co/entrar. Ábrelo en el mismo celular o computador donde lo pediste.
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:0 0 6px;font-size:14px;color:#56605A;">¿El botón no abre? Copia y pega este enlace en tu navegador:</p>
+                <p style="margin:0 0 24px;font-size:13px;line-height:1.4;word-break:break-all;">
+                  <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email" style="color:#A8460F;">{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=email</a>
+                </p>
+                <p style="margin:0;font-size:14px;line-height:1.5;color:#56605A;">¿No te registraste en Salvori? Ignora este correo: sin confirmar, la cuenta no se activa.</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 32px;border-top:1px solid #DCDCCB;font-size:13px;line-height:1.5;color:#56605A;">
+                <strong style="color:#174C3C;">Lo bueno se aprovecha.</strong> Combos con descuento cerca de ti en Popayán.<br />
+                <a href="https://salvori.co" style="color:#174C3C;">salvori.co</a> · <a href="https://www.instagram.com/salvorioficial/" style="color:#174C3C;">Instagram @salvorioficial</a>
               </td>
             </tr>
           </table>
