@@ -1,8 +1,9 @@
 "use client";
 
 import imageCompression from "browser-image-compression";
-import { useActionState, useMemo, useState } from "react";
-import { Camera, ChevronLeft, Clock, ImagePlus } from "lucide-react";
+import { useActionState, useMemo, useRef, useState } from "react";
+import { Camera, ChevronLeft, Clock } from "lucide-react";
+import { AjustarFoto } from "@/components/ajustar-foto";
 import { createClient } from "@/lib/supabase/client";
 import { formatCOP } from "@/lib/formato";
 import { etiquetaFormato, FORMATO_LABEL, FORMATOS, preciosLlevaPaga, type Formato } from "@/lib/esquema-oferta";
@@ -58,6 +59,9 @@ export function FormularioPublicar({
   const [foto, setFoto] = useState<{ ruta: string; vista: string } | null>(inicial?.foto ?? null);
   const [subiendo, setSubiendo] = useState(false);
   const [errorFoto, setErrorFoto] = useState<string | null>(null);
+  /** Foto recién elegida, a la espera de recorte (URL local). */
+  const [porAjustar, setPorAjustar] = useState<string | null>(null);
+  const entradaFoto = useRef<HTMLInputElement>(null);
   const [f, setF] = useState({
     formato: (inicial?.formato ?? "combo") as Formato,
     titulo: inicial?.titulo ?? "",
@@ -92,12 +96,26 @@ export function FormularioPublicar({
 
   const paso2Listo = f.titulo.trim().length >= 3 && f.contenido.trim().length >= 5 && pct !== null && Number(f.cupos) >= minimoCupos;
 
-  async function elegirFoto(e: React.ChangeEvent<HTMLInputElement>) {
+  function elegirFoto(e: React.ChangeEvent<HTMLInputElement>) {
     const archivo = e.target.files?.[0];
+    e.target.value = ""; // permite volver a elegir el mismo archivo
     if (!archivo) return;
+    setErrorFoto(null);
+    if (porAjustar) URL.revokeObjectURL(porAjustar);
+    setPorAjustar(URL.createObjectURL(archivo));
+  }
+
+  function elegirOtra() {
+    if (porAjustar) URL.revokeObjectURL(porAjustar);
+    setPorAjustar(null);
+    entradaFoto.current?.click();
+  }
+
+  async function subirRecorte(recorte: Blob) {
     setErrorFoto(null);
     setSubiendo(true);
     try {
+      const archivo = new File([recorte], "foto.jpg", { type: recorte.type || "image/jpeg" });
       const comprimida = await imageCompression(archivo, {
         maxSizeMB: 0.4,
         maxWidthOrHeight: 1280,
@@ -111,6 +129,8 @@ export function FormularioPublicar({
       });
       if (error) throw error;
       setFoto({ ruta, vista: URL.createObjectURL(comprimida) });
+      if (porAjustar) URL.revokeObjectURL(porAjustar);
+      setPorAjustar(null);
     } catch {
       setErrorFoto("No pudimos subir la foto. Intenta con otra o revisa tu conexión.");
     } finally {
@@ -148,26 +168,40 @@ export function FormularioPublicar({
       {paso === 1 && (
         <section className="flex flex-col gap-4">
           <h2 className="font-display text-xl font-extrabold text-primary">Toma una foto real</h2>
-          <label className="relative grid aspect-[4/3] cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-primary/30 bg-card">
-            {foto ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={foto.vista} alt="Foto de la oferta" className="absolute inset-0 size-full object-cover" />
-            ) : (
-              <span className="flex flex-col items-center gap-2 text-primary">
-                {subiendo ? <ImagePlus className="size-10 animate-pulse" /> : <Camera className="size-10" aria-hidden />}
-                <span className="font-display font-bold">{subiendo ? "Subiendo…" : "Tomar o elegir foto"}</span>
-              </span>
-            )}
-            <input
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={elegirFoto}
-              className="sr-only"
-              aria-label="Foto de la oferta"
-              data-testid="foto"
-            />
-          </label>
+          <input
+            ref={entradaFoto}
+            id="entrada-foto"
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={elegirFoto}
+            className="peer sr-only"
+            aria-label="Foto de la oferta"
+            data-testid="foto"
+          />
+          {porAjustar ? (
+            <AjustarFoto src={porAjustar} onUsar={subirRecorte} onElegirOtra={elegirOtra} ocupado={subiendo} />
+          ) : (
+            <label
+              htmlFor="entrada-foto"
+              className="relative grid aspect-[4/3] cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-primary/30 bg-card peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
+            >
+              {foto ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={foto.vista} alt="Foto de la oferta" className="absolute inset-0 size-full object-cover" />
+                  <span className="absolute bottom-3 right-3 rounded-full bg-background/90 px-3 py-1.5 text-sm font-bold text-primary shadow">
+                    Cambiar foto
+                  </span>
+                </>
+              ) : (
+                <span className="flex flex-col items-center gap-2 text-primary">
+                  <Camera className="size-10" aria-hidden />
+                  <span className="font-display font-bold">Tomar o elegir foto</span>
+                </span>
+              )}
+            </label>
+          )}
           {errorFoto && (
             <p className="text-sm font-semibold text-destructive" role="alert">
               {errorFoto}
@@ -175,7 +209,7 @@ export function FormularioPublicar({
           )}
           <button
             type="button"
-            disabled={!foto || subiendo}
+            disabled={!foto || subiendo || porAjustar !== null}
             onClick={() => setPaso(2)}
             className="rounded-full bg-primary py-3 font-display text-lg font-bold text-primary-foreground disabled:opacity-40"
           >
