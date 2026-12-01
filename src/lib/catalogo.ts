@@ -52,3 +52,11 @@ export async function ofertasPublicas(): Promise<OfertaTarjeta[] | null> {
     calificacion: resumen.get(o.negocio!.id) ?? null,
   }));
 }
+
+/** Logos de los negocios públicos, por nombre normalizado (para «Los primeros en Salvori»). */
+export async function logosNegocios(clave: (nombre: string) => string): Promise<Record<string, string>> {
+  const db = clientePublico();
+  if (!db) return {};
+  const { data } = await db.from("negocios").select("nombre, logo_url").not("logo_url", "is", null);
+  return Object.fromEntries((data ?? []).filter((n) => n.logo_url).map((n) => [clave(n.nombre), n.logo_url as string]));
+}

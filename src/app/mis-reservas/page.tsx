@@ -20,7 +20,7 @@ import { Calificar } from "./calificar";
 import { TicketReserva } from "./ticket-reserva";
 import { TiempoReal } from "./tiempo-real";
 
-export const metadata: Metadata = { title: "Mis reservas" };
+export const metadata: Metadata = { title: "Mis reservas", robots: { index: false, follow: false } };
 
 const TONO: Record<string, string> = {
   espera: "bg-secondary text-secondary-foreground",

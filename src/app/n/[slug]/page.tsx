@@ -12,11 +12,38 @@ import type { OfertaTarjeta } from "@/lib/catalogo";
 import { CATEGORIA_LABEL, faltanCoordenadas, urlFoto } from "@/lib/ofertas";
 import { clientePublico } from "@/lib/supabase/publico";
 import { horarioATexto } from "@/lib/texto";
+import { datosNegocio, jsonLd, urlSitio } from "@/lib/seo";
 import { MarcarOrigen } from "./marcar-origen";
 
-export const metadata: Metadata = { title: "Negocio" };
-
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+export async function generateMetadata({ params }: PageProps<"/n/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const db = clientePublico();
+  const { data: n } = db && SLUG.test(slug)
+    ? await db.from("negocios").select("nombre, categoria, descripcion, direccion, foto_portada, logo_url").eq("slug", slug).maybeSingle()
+    : { data: null };
+  if (!n) return { title: "Negocio" };
+  const categoria = CATEGORIA_LABEL[n.categoria] ?? n.categoria;
+  const descripcion =
+    n.descripcion?.trim() ||
+    `${categoria} en Popayán${n.direccion ? ` (${n.direccion})` : ""}. Reserva sus combos con descuento en Salvori y recógelos en el local.`;
+  const imagen = urlFoto(n.foto_portada) ?? urlFoto(n.logo_url);
+  return {
+    title: `${n.nombre}: ofertas en Popayán`,
+    description: descripcion,
+    openGraph: {
+      title: `${n.nombre} en Salvori`,
+      description: descripcion,
+      type: "website",
+      locale: "es_CO",
+      siteName: "Salvori",
+      url: `/n/${slug}`,
+      ...(imagen ? { images: [{ url: imagen, alt: n.nombre }] } : {}),
+    },
+    twitter: { card: "summary_large_image", title: `${n.nombre} en Salvori`, description: descripcion, ...(imagen ? { images: [imagen] } : {}) },
+  };
+}
 
 async function Ficha({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -50,6 +77,24 @@ async function Ficha({ params }: { params: Promise<{ slug: string }> }) {
 
   return (
     <article>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd(
+            datosNegocio(urlSitio(), {
+              nombre: n.nombre,
+              slug: n.slug,
+              categoria: n.categoria,
+              descripcion: n.descripcion,
+              direccion: n.direccion,
+              lat: faltanCoordenadas(n) ? null : n.lat,
+              lng: faltanCoordenadas(n) ? null : n.lng,
+              imagen: portada ?? urlFoto(n.logo_url),
+              calificacion: cal,
+            }),
+          ),
+        }}
+      />
       <MarcarOrigen slug={n.slug} />
       <div className="relative">
         <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-primary">

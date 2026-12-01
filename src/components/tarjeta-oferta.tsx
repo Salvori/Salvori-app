@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Clock, MapPin, Star } from "lucide-react";
+import { Clock, Map as MapaIcono, MapPin, Star } from "lucide-react";
 import { formatCOP } from "@/lib/formato";
 import { etiquetaFormato } from "@/lib/esquema-oferta";
 import { CATEGORIA_LABEL, textoDescuento, textoDisponibles, textoDistancia, textoVentana, urlFoto } from "@/lib/ofertas";
@@ -12,12 +12,15 @@ export function TarjetaOferta({
   km,
   prioridad = false,
   sinDistancia = false,
+  onVerMapa,
 }: {
   oferta: OfertaTarjeta;
   km: number;
   prioridad?: boolean;
   /** En la ficha del negocio la distancia no aplica (todas son del mismo local). */
   sinDistancia?: boolean;
+  /** En la portada: abre el mapa centrado en este negocio. */
+  onVerMapa?: () => void;
 }) {
   const agotada = oferta.estado === "agotada" || oferta.cupos_disponibles <= 0;
   const foto = urlFoto(oferta.foto_url);
@@ -31,7 +34,7 @@ export function TarjetaOferta({
             alt={oferta.titulo}
             fill
             sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
-            className="object-cover"
+            className="object-cover object-center"
             priority={prioridad}
           />
         )}
@@ -45,6 +48,7 @@ export function TarjetaOferta({
           {textoDescuento(oferta.precio_final, oferta.precio_habitual)}
         </span>
       </div>
+      {/* Alturas fijas para título y tamaño: así precio, datos y botones quedan alineados entre tarjetas. */}
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -60,20 +64,22 @@ export function TarjetaOferta({
             <span className="text-xs font-semibold text-primary">Nuevo en Salvori</span>
           )}
         </div>
-        <h3 className="mt-2 font-display text-lg font-bold leading-snug text-primary">{oferta.titulo}</h3>
-        {oferta.tamano && <p className="text-sm font-semibold text-foreground/80">{oferta.tamano}</p>}
-        <Link href={`/n/${oferta.negocio.slug}`} className="mt-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary">
+        <h3 className="mt-2 line-clamp-2 min-h-[3.25rem] font-display text-lg font-extrabold leading-snug tracking-tight text-primary" title={oferta.titulo}>
+          {oferta.titulo}
+        </h3>
+        <p className="line-clamp-1 min-h-5 text-sm font-semibold text-foreground/75">{oferta.tamano ?? ""}</p>
+        <Link href={`/n/${oferta.negocio.slug}`} className="mt-3 flex min-h-8 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary">
           <LogoNegocio nombre={oferta.negocio.nombre} logo={oferta.negocio.logo_url} tamano="sm" />
           {oferta.negocio.nombre}
         </Link>
-        <div className="mt-4 flex items-baseline gap-2">
-          <span className="font-display text-2xl font-extrabold">{formatCOP(oferta.precio_final)}</span>
+        <div className="mt-auto flex items-baseline gap-2 pt-4">
+          <span className="font-display text-[1.7rem] font-extrabold leading-none tracking-tight">{formatCOP(oferta.precio_final)}</span>
           <span className="text-sm text-muted-foreground line-through">{formatCOP(oferta.precio_habitual)}</span>
         </div>
         <p className="mt-1 text-sm font-semibold text-mandarina-texto">
           {agotada ? "Agotada" : textoDisponibles(oferta.cupos_disponibles, oferta.formato)}
         </p>
-        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+        <div className="mt-2 flex min-h-5 flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
           {!sinDistancia && (
             <span className="flex items-center gap-1">
               <MapPin className="size-4" aria-hidden />
@@ -86,16 +92,25 @@ export function TarjetaOferta({
           </span>
         </div>
         {agotada ? (
-          <span className="mt-5 rounded-full bg-muted py-2.5 text-center font-display font-bold text-muted-foreground">
+          <span className="mt-5 rounded-full bg-muted py-3 text-center font-display font-bold text-muted-foreground">
             Agotada
           </span>
         ) : (
           <Link
             href={`/oferta/${oferta.id}`}
-            className="mt-5 rounded-full bg-primary py-2.5 text-center font-display font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+            className="mt-5 rounded-full bg-primary py-3 text-center font-display font-bold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             {oferta.formato === "promocion" ? "Reservar promoción" : "Reservar combo"}
           </Link>
+        )}
+        {onVerMapa && (
+          <button
+            type="button"
+            onClick={onVerMapa}
+            className="mx-auto mt-2 inline-flex min-h-10 items-center gap-1.5 px-3 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            <MapaIcono className="size-4" aria-hidden /> Ver en el mapa
+          </button>
         )}
       </div>
     </article>

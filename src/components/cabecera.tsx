@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Store } from "lucide-react";
 import { Marca } from "@/components/marca";
 import { rolesActuales } from "@/lib/roles";
 
@@ -8,6 +9,8 @@ const base = "inline-flex min-h-10 shrink-0 items-center whitespace-nowrap round
 const pildora = `${base} bg-secondary px-4 text-secondary-foreground transition-colors hover:bg-secondary/70`;
 const contorno = `${base} border border-primary/30 bg-card px-3.5 text-primary`;
 const principal = `${base} bg-primary px-4 text-primary-foreground`;
+// Llamado principal para negocios sin cuenta: color de acento, ícono y sombra para invitar al clic.
+const destacado = `${base} gap-1.5 bg-accent px-4 font-extrabold text-accent-foreground shadow-card ring-2 ring-accent/30 transition-transform hover:-translate-y-0.5`;
 
 // En celular, si no caben junto al logo, las opciones bajan a su propia fila y se desplazan de lado.
 const nav = "-mx-5 flex max-w-[calc(100%+2.5rem)] gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:max-w-none sm:px-0";
@@ -17,8 +20,8 @@ async function Acceso() {
   if (!usuario) {
     return (
       <nav className={nav}>
-        <Link href="/entrar?next=/negocio" className={contorno}>
-          Tengo un negocio
+        <Link href="/#negocios" className={destacado}>
+          <Store className="size-4" aria-hidden /> Abrir negocio
         </Link>
         <Link href="/entrar" className={pildora}>
           Entrar

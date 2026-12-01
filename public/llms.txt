@@ -1,0 +1,27 @@
+# Salvori
+
+> Salvori es una aplicación web de Popayán (Cauca, Colombia) para reservar combos y ofertas de comida con descuento en negocios cercanos y recogerlos en el local. Lema: «Lo bueno se aprovecha.»
+
+Salvori conecta a quienes compran con panaderías, pastelerías, cafés, restaurantes de almuerzo y comida rápida de Popayán. Los negocios publican combos y promociones para días u horas flojas, y productos ya hechos del día, siempre con foto real, contenido exacto, precio habitual, precio con descuento, cupos y horario de recogida.
+
+## Cómo funciona para quien compra
+- Ve las ofertas activas ordenadas por cercanía, en lista o en mapa, en https://salvori.co
+- Reserva desde el celular. Usar Salvori no cuesta nada: solo se paga el combo.
+- El negocio confirma la reserva y la persona recibe un código y el horario de recogida.
+- Recoge en el local y paga ahí: efectivo, Nequi, transferencia o tarjeta, según lo que reciba el negocio.
+- No hay domicilios: todo se recoge en el local.
+- Después de recoger puede calificar calidad, aseo y atención del negocio.
+
+## Cómo funciona para los negocios
+- Publican una oferta en segundos: foto, cantidad y precio, y horario de recogida.
+- Aceptan o rechazan reservas, las marcan como entregadas y ven sus cifras (vistas, reservas, entregas e ingresos).
+- Plan: 15 días gratis. Después, desde $ 50.000 al mes.
+
+## Dónde funciona
+- Por ahora solo en Popayán, Colombia. Empezó con un grupo pequeño de negocios y va sumando más.
+
+## Enlaces
+- [Portada y ofertas de hoy](https://salvori.co/): combos cerca, cómo funciona y preguntas frecuentes
+- [Fichas de negocios](https://salvori.co/sitemap.xml): cada negocio tiene su página en /n/<nombre> y cada oferta en /oferta/<id>
+- [Tratamiento de datos personales](https://salvori.co/privacidad)
+- [Instagram oficial @salvorioficial](https://www.instagram.com/salvorioficial/): combos y novedades

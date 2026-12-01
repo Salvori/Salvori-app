@@ -139,8 +139,11 @@ export async function publicarEnTresPasos(pagina: Page, titulo: string) {
   // Si el archivo llega antes de que la página se hidrate, nadie escucha el cambio: se reintenta.
   await expect(async () => {
     await pagina.getByTestId("foto").setInputFiles({ name: "combo.png", mimeType: "image/png", buffer: foto });
-    await expect(pagina.getByAltText("Foto de la oferta")).toBeVisible({ timeout: 10_000 });
+    await expect(pagina.getByRole("button", { name: "Usar esta foto" })).toBeEnabled({ timeout: 10_000 });
   }).toPass({ timeout: 45_000 });
+  // Paso de ajuste: se acepta el encuadre por defecto (4:3).
+  await pagina.getByRole("button", { name: "Usar esta foto" }).click();
+  await expect(pagina.getByAltText("Foto de la oferta")).toBeVisible({ timeout: 20_000 });
   await pagina.getByRole("button", { name: "Siguiente" }).click();
 
   // Carril solo comercial: no hay selector de tipo ni «producto del día».

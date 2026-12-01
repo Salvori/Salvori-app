@@ -12,13 +12,21 @@ import { pinComprador, pinNegocio } from "./pines";
 
 type OfertaCercana = OfertaTarjeta & { km: number };
 
-const ZOOM: Record<number, number> = { 1: 15, 3: 14, 5: 13 };
-
-function Encuadre({ punto, zoom }: { punto: Punto; zoom: number }) {
+/** Abierto desde una tarjeta: centra en ese negocio. Si no, muestra el origen con todos los negocios a la vista. */
+function Encuadre({ punto, enfoque, negocios }: { punto: Punto; enfoque: Punto | null; negocios: Punto[] }) {
   const mapa = useMap();
+  const claveNegocios = negocios.map((n) => `${n.lat},${n.lng}`).join("|");
   useEffect(() => {
-    mapa.setView([punto.lat, punto.lng], zoom);
-  }, [mapa, punto.lat, punto.lng, zoom]);
+    if (enfoque) {
+      mapa.setView([enfoque.lat, enfoque.lng], 16);
+      return;
+    }
+    const puntos = [punto, ...negocios];
+    if (puntos.length > 1) mapa.fitBounds(puntos.map((p) => [p.lat, p.lng] as [number, number]), { padding: [40, 40], maxZoom: 15 });
+    else mapa.setView([punto.lat, punto.lng], 14);
+    // claveNegocios resume la lista de negocios para no re-encuadrar en cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapa, punto.lat, punto.lng, enfoque?.lat, enfoque?.lng, claveNegocios]);
   return null;
 }
 
@@ -31,12 +39,16 @@ function AlTocar({ onElegir }: { onElegir: (p: Punto) => void }) {
 export default function MapaOfertas({
   ofertas,
   punto,
-  radio,
+  enfoque = null,
+  mostrarComprador = true,
   onElegir,
 }: {
   ofertas: OfertaCercana[];
   punto: Punto;
-  radio: number;
+  /** Negocio en el que centrar el mapa (abierto desde su tarjeta). */
+  enfoque?: Punto | null;
+  /** Sin dirección ni GPS no hay «tú estás aquí»: el punto sería el centro de Popayán. */
+  mostrarComprador?: boolean;
   onElegir: (p: Punto) => void;
 }) {
   const negocios = useMemo(() => {
@@ -51,14 +63,16 @@ export default function MapaOfertas({
   const iconoComprador = useMemo(() => pinComprador(), []);
 
   return (
-    <MapContainer center={[punto.lat, punto.lng]} zoom={ZOOM[radio] ?? 14} className="h-[28rem] w-full overflow-hidden rounded-2xl" scrollWheelZoom={false}>
+    <MapContainer center={[punto.lat, punto.lng]} zoom={14} className="h-full min-h-[22rem] w-full overflow-hidden rounded-2xl" scrollWheelZoom>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <Marker position={[punto.lat, punto.lng]} icon={iconoComprador} title="Tú estás aquí" zIndexOffset={1000}>
-        <Popup>Tú estás aquí</Popup>
-      </Marker>
+      {mostrarComprador && (
+        <Marker position={[punto.lat, punto.lng]} icon={iconoComprador} title="Tú estás aquí" zIndexOffset={1000}>
+          <Popup>Tú estás aquí</Popup>
+        </Marker>
+      )}
       {negocios.map((g) => (
         <Marker key={g.negocio.id} position={[g.negocio.lat, g.negocio.lng]} icon={pinNegocio(g.ofertas.length)} title={g.negocio.nombre}>
           <Popup minWidth={220}>
@@ -67,7 +81,7 @@ export default function MapaOfertas({
                 <LogoNegocio nombre={g.negocio.nombre} logo={g.negocio.logo_url} tamano="md" />
                 <div>
                   <p className="font-display text-base font-extrabold text-primary">{g.negocio.nombre}</p>
-                  <p className="text-xs text-muted-foreground">{textoDistancia(g.km)}</p>
+                  {mostrarComprador && <p className="text-xs text-muted-foreground">{textoDistancia(g.km)}</p>}
                 </div>
               </div>
               <ul className="mt-2 space-y-2">
@@ -93,7 +107,7 @@ export default function MapaOfertas({
         </Marker>
       ))}
       <AlTocar onElegir={onElegir} />
-      <Encuadre punto={punto} zoom={ZOOM[radio] ?? 14} />
+      <Encuadre punto={punto} enfoque={enfoque} negocios={negocios.map((g) => ({ lat: g.negocio.lat, lng: g.negocio.lng }))} />
     </MapContainer>
   );
 }
