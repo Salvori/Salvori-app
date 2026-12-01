@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Cierre de la cotización (migración 20261201020000_metricas_qr_disponibilidad.sql) en PGlite:
+// Cierre de la cotización (migración 20261201120000_metricas_qr_disponibilidad.sql) en PGlite:
 // visitas por canal, métricas por negocio solo para admin y chequeos de disponibilidad.
 import { beforeAll, describe, expect, it } from "vitest";
 import { crearBaseLocal, errorDe, type BaseLocal } from "./pglite";
