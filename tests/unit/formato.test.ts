@@ -24,3 +24,12 @@ describe("horaInput y hora12", () => {
     expect(hora12("09:05")).toBe("9:05 am");
   });
 });
+
+describe("horarioLegible", () => {
+  it("muestra el horario del negocio en 12 h", async () => {
+    const { horarioLegible } = await import("@/lib/texto");
+    expect(horarioLegible({ "Todos los días": "10:00-19:00" })).toBe("Todos los días: 10 am – 7 pm");
+    expect(horarioLegible({ "lun-sab": "07:30 - 12:00", dom: "08:00-13:00" }, " · ")).toBe("lun-sab: 7:30 am – 12 pm · dom: 8 am – 1 pm");
+    expect(horarioLegible(null)).toBe("");
+  });
+});

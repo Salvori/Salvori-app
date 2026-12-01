@@ -34,8 +34,17 @@ describe("negocios", () => {
   it("convierte el horario entre texto y objeto", () => {
     const horario = textoAHorario("lun-sab: 07:00-19:00\ndom: 08:00-13:00\nlínea suelta");
     expect(horario).toEqual({ "lun-sab": "07:00-19:00", dom: "08:00-13:00" });
-    expect(horarioATexto(horario)).toBe("lun-sab: 07:00-19:00\ndom: 08:00-13:00");
+    // Se edita en 12 h y se guarda en 24 h.
+    expect(horarioATexto(horario)).toBe("lun-sab: 7 am - 7 pm\ndom: 8 am - 1 pm");
+    expect(textoAHorario(horarioATexto(horario))).toEqual(horario);
     expect(horarioATexto(null)).toBe("");
+  });
+
+  it("entiende el horario escrito en 12 h de varias formas", () => {
+    expect(textoAHorario("lun-vie: 7:30 a. m. - 3 p. m.")).toEqual({ "lun-vie": "07:30-15:00" });
+    expect(textoAHorario("sab: 12 pm - 12 am")).toEqual({ sab: "12:00-00:00" });
+    expect(textoAHorario("dom: 8am-1pm")).toEqual({ dom: "08:00-13:00" });
+    expect(textoAHorario("festivos: cerrado")).toEqual({ festivos: "cerrado" });
   });
 
   it("normaliza el WhatsApp colombiano", () => {
