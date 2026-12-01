@@ -12,31 +12,6 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "14.18"
   }
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
-  }
   public: {
     Tables: {
       calificaciones: {
@@ -893,7 +868,7 @@ export type Database = {
         Returns: {
           activo: boolean
           ahorro_compradores: number
-          calificacion_promedio: number | null
+          calificacion_promedio: number
           calificaciones: number
           canceladas: number
           confirmadas: number
@@ -1027,23 +1002,23 @@ export type Database = {
           titulo: string
         }[]
       }
-      resumen_disponibilidad: {
-        Args: { p_desde?: string }
-        Returns: {
-          chequeos: number
-          exitosos: number
-          ms_promedio: number | null
-          porcentaje: number | null
-          ultima_falla: string | null
-          ultimo_chequeo: string | null
-        }[]
-      }
       resumen_calificaciones: {
         Args: { negocio_ids: string[] }
         Returns: {
           negocio_id: string
           promedio: number
           total: number
+        }[]
+      }
+      resumen_disponibilidad: {
+        Args: { p_desde?: string }
+        Returns: {
+          chequeos: number
+          exitosos: number
+          ms_promedio: number
+          porcentaje: number
+          ultima_falla: string
+          ultimo_chequeo: string
         }[]
       }
       solicitar_reserva: {
@@ -1244,9 +1219,6 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {
       app_role: ["comprador", "negocio", "admin"],
