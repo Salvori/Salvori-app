@@ -173,7 +173,8 @@ export function ParaNegocios({ contacto, precios }: { contacto: string; precios?
   );
 }
 
-const PREGUNTAS = [
+/** También alimentan el JSON-LD FAQPage de la portada (src/app/page.tsx). */
+export const PREGUNTAS = [
   { p: "¿Cuánto cuesta usar Salvori?", r: "Para quien compra, nada. Solo pagas el combo en el local." },
   { p: "¿Cómo pago?", r: "En el local, al recoger: efectivo, Nequi, transferencia o tarjeta, según lo que reciba el negocio." },
   { p: "¿Hacen domicilios?", r: "No. Los combos se recogen en el local; por eso te mostramos los que están más cerca de ti." },

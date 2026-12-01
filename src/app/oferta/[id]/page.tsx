@@ -16,11 +16,40 @@ import { CATEGORIA_LABEL, descuento, textoDisponibles, textoVentana, urlFoto } f
 import { usuarioActual } from "@/lib/sesion";
 import { clientePublico } from "@/lib/supabase/publico";
 import { telefonoWhatsApp } from "@/lib/texto";
+import { datosOferta, jsonLd, urlSitio } from "@/lib/seo";
 import { FormularioReserva } from "./formulario-reserva";
 
-export const metadata: Metadata = { title: "Oferta" };
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function generateMetadata({ params }: PageProps<"/oferta/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const db = clientePublico();
+  const { data: o } = db && UUID.test(id)
+    ? await db
+        .from("ofertas")
+        .select("titulo, contenido, foto_url, precio_habitual, precio_final, negocio:negocios(nombre)")
+        .eq("id", id)
+        .maybeSingle()
+    : { data: null };
+  if (!o || !o.negocio) return { title: "Oferta" };
+  const titulo = `${o.titulo} a ${formatCOP(o.precio_final)} en ${o.negocio.nombre}`;
+  const descripcion = `${formatCOP(o.precio_final)} (antes ${formatCOP(o.precio_habitual)}, -${descuento(o.precio_final, o.precio_habitual)}%) en ${o.negocio.nombre}, Popayán. ${o.contenido}`.slice(0, 300);
+  const foto = urlFoto(o.foto_url);
+  return {
+    title: titulo,
+    description: descripcion,
+    openGraph: {
+      title: titulo,
+      description: descripcion,
+      type: "website",
+      locale: "es_CO",
+      siteName: "Salvori",
+      url: `/oferta/${id}`,
+      ...(foto ? { images: [{ url: foto, alt: o.titulo }] } : {}),
+    },
+    twitter: { card: "summary_large_image", title: titulo, description: descripcion, ...(foto ? { images: [foto] } : {}) },
+  };
+}
 
 function textoHorario(horario: unknown): string | null {
   if (!horario || typeof horario !== "object") return null;
@@ -59,6 +88,24 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <article>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd(
+            datosOferta(urlSitio(), {
+              id: o.id,
+              titulo: o.titulo,
+              contenido: o.contenido,
+              imagen: foto,
+              precioFinal: o.precio_final,
+              agotada,
+              recogidaDesde: o.recogida_desde,
+              recogidaHasta: o.recogida_hasta,
+              negocio: { nombre: o.negocio.nombre, slug: o.negocio.slug },
+            }),
+          ),
+        }}
+      />
       <MedirEvento
         clave={`vista:${o.id}`}
         evento="view_item"

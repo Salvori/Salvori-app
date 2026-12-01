@@ -6,7 +6,7 @@ import { rutaSegura, usuarioActual } from "@/lib/sesion";
 import { FormularioEntrar } from "./formulario";
 import { FormularioContrasena } from "./formulario-contrasena";
 
-export const metadata: Metadata = { title: "Entrar" };
+export const metadata: Metadata = { title: "Entrar", robots: { index: false, follow: false } };
 
 async function Contenido({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const { next, error } = await searchParams;
