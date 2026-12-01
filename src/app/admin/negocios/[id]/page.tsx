@@ -10,6 +10,7 @@ import { NavegacionAdmin } from "../../navegacion";
 import { SubirLogo } from "@/components/subir-logo";
 import { FormularioNegocio } from "../formulario-negocio";
 import { VincularUsuario } from "./vincular-usuario";
+import { EliminarNegocio } from "./eliminar-negocio";
 
 export const metadata: Metadata = { title: "Editar negocio" };
 
@@ -104,6 +105,10 @@ export default async function EditarNegocio(props: PageProps<"/admin/negocios/[i
           esPrueba: n.es_prueba,
         }}
       />
+
+      <div className="mt-10">
+        <EliminarNegocio negocioId={n.id} nombre={n.nombre} />
+      </div>
     </>
   );
 }

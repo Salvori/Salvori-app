@@ -59,7 +59,7 @@ test.describe("demo: negocio publica, comprador reserva, negocio confirma y entr
     // --- Edita la oferta: cambia los cupos (aún sin reservas) ---
     await fila.getByRole("link", { name: "Editar" }).click();
     await negocio.getByRole("button", { name: "Siguiente" }).click();
-    await negocio.getByLabel("Unidades disponibles").fill("6");
+    await negocio.getByLabel("Cantidad").fill("6");
     await negocio.getByRole("button", { name: "Siguiente" }).click();
     await negocio.getByRole("button", { name: "Guardar cambios" }).click();
     await expect(negocio.getByText("Cambios guardados.")).toBeVisible({ timeout: 20_000 });
@@ -74,7 +74,7 @@ test.describe("demo: negocio publica, comprador reserva, negocio confirma y entr
     await copia.getByRole("button", { name: "Siguiente" }).click();
     await expect(copia.getByLabel("Título")).toHaveValue(titulo);
     await expect(copia.getByLabel("Precio Salvori")).toHaveValue("8000");
-    await expect(copia.getByLabel("Unidades disponibles")).toHaveValue("6");
+    await expect(copia.getByLabel("Cantidad")).toHaveValue("6");
 
     // El negocio deja abierta su bandeja.
     await negocio.goto(`/negocio?n=${slug}`);

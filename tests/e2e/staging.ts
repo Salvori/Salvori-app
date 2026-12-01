@@ -151,10 +151,10 @@ export async function publicarEnTresPasos(pagina: Page, titulo: string) {
   await expect(pagina.getByText(/producto del día/i)).toHaveCount(0);
   await pagina.getByLabel("Título").fill(titulo);
   await pagina.getByLabel("Qué recibe exactamente").fill("2 empanadas de pipián y una gaseosa personal");
-  await pagina.getByLabel("Precio habitual").fill("12000");
+  await pagina.getByLabel("Valor real").fill("12000");
   await pagina.getByLabel("Precio Salvori").fill("8000");
-  await expect(pagina.getByText("Descuento: 33%")).toBeVisible();
-  await pagina.getByLabel("Unidades disponibles").fill("4");
+  await expect(pagina.getByText("Descuento de 33%")).toBeVisible();
+  await pagina.getByLabel("Cantidad").fill("4");
   await pagina.getByRole("button", { name: "Siguiente" }).click();
 
   await expect(pagina.getByText(/elaborado/i)).toHaveCount(0);

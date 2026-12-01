@@ -37,14 +37,14 @@ test.describe("oferta y marca del negocio (staging)", () => {
     await tarjeta.getByRole("link", { name: nombre }).click();
     await expect(page).toHaveURL(new RegExp(`/n/${slug}$`));
     await expect(page.getByRole("heading", { name: nombre, level: 1 })).toBeVisible();
-    await expect(page.getByText("Panadería y pastelería")).toBeVisible();
+    await expect(page.getByText("Panadería y pastelería").first()).toBeVisible();
     await expect(page.getByText("Calle E2E")).toBeVisible();
     await expect(page.locator(".leaflet-container .pin-local")).toBeVisible();
     await expect(page.locator("article article", { hasText: datos.titulo })).toBeVisible();
 
     await expect(async () => {
       const cookie = (await context.cookies()).find((c) => c.name === "salvori_origen");
-      expect(cookie?.value).toBe(`negocio:${slug}`);
+      expect(decodeURIComponent(cookie?.value ?? "")).toBe(`negocio:${slug}`);
     }).toPass({ timeout: 10_000 });
   });
 
@@ -89,8 +89,9 @@ test.describe("oferta y marca del negocio (staging)", () => {
     await page.goto(`/negocio/publicar?n=${slug}`);
     await expect(async () => {
       await page.getByTestId("foto").setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: imagen });
-      await expect(page.getByAltText("Foto de la oferta")).toBeVisible({ timeout: 10_000 });
-    }).toPass({ timeout: 45_000 });
+      await page.getByRole("button", { name: "Usar esta foto" }).click({ timeout: 10_000 });
+      await expect(page.getByAltText("Foto de la oferta")).toBeVisible({ timeout: 20_000 });
+    }).toPass({ timeout: 60_000 });
     await page.getByRole("button", { name: "Siguiente" }).click();
     await page.getByRole("radio", { name: "Lleva y paga" }).click();
     await page.getByLabel("Título").fill(titulo);

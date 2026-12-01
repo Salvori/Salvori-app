@@ -154,3 +154,43 @@ export async function desvincularUsuario(form: FormData) {
 
   revalidatePath(`/admin/negocios/${d.data.negocioId}`);
 }
+
+/** Convierte un enlace de Google Maps en coordenadas (solo admin; solo sigue redirecciones de Google). */
+export async function ubicarConEnlace(enlace: string): Promise<{ lat: number; lng: number } | { error: string }> {
+  if (!(await esAdmin())) return { error: "Solo el equipo Salvori puede hacer esto." };
+  const { esEnlaceGoogleMaps, resolverEnlaceMaps } = await import("@/lib/enlace-maps");
+  if (!esEnlaceGoogleMaps(enlace)) return { error: "Pega un enlace de Google Maps (empieza por https://maps.app.goo.gl/ o https://www.google.com/maps/)." };
+  try {
+    const p = await resolverEnlaceMaps(enlace);
+    return p ?? { error: "Ese enlace no trae la ubicación. En Google Maps abre el lugar, toca «Compartir» y copia ese enlace." };
+  } catch {
+    return { error: "No pudimos abrir el enlace. Intenta de nuevo o mueve el pin a mano." };
+  }
+}
+
+const esquemaEliminar = z.object({ negocioId: z.uuid(), nombre: z.string(), confirmacion: z.string() });
+
+/** Elimina un negocio sin movimiento (la función de la base de datos lo verifica). Pide escribir su nombre. */
+export async function eliminarNegocio(_p: EstadoAdmin, form: FormData): Promise<EstadoAdmin> {
+  if (!(await esAdmin())) return { error: "Solo el equipo Salvori puede eliminar negocios." };
+  const d = esquemaEliminar.safeParse({ negocioId: form.get("negocioId"), nombre: form.get("nombre"), confirmacion: form.get("confirmacion") });
+  if (!d.success) return { error: "Datos no válidos." };
+  if (d.data.confirmacion.trim().toLowerCase() !== d.data.nombre.trim().toLowerCase()) {
+    return { error: "Escribe el nombre del negocio exactamente para confirmar." };
+  }
+
+  const supabase = await createClient();
+  const { data: miembros, error } = await supabase.rpc("eliminar_negocio", { p_negocio_id: d.data.negocioId });
+  if (error) return { error: error.message || "No pudimos eliminar el negocio." };
+
+  // Quien ya no opera ningún negocio pierde el rol «negocio» (solo con la service_role).
+  const servicio = clienteServicio();
+  for (const userId of (miembros as string[] | null) ?? []) {
+    const { count } = await supabase.from("negocio_miembros").select("negocio_id", { count: "exact", head: true }).eq("user_id", userId);
+    if (count === 0) await servicio?.from("user_roles").delete().eq("user_id", userId).eq("role", "negocio");
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect("/admin?eliminado=1");
+}

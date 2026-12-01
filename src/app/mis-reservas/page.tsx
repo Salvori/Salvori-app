@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { rolesActuales } from "@/lib/roles";
 import { Suspense } from "react";
 import { Clock, MapPin, MessageCircle, Star } from "lucide-react";
 import { Cabecera } from "@/components/cabecera";
@@ -34,8 +35,10 @@ const TONO: Record<string, string> = {
 type Busqueda = { nueva?: string; origen?: string };
 
 async function Lista({ searchParams }: { searchParams: Promise<Busqueda> }) {
-  const usuario = await usuarioActual();
+  const { usuario, roles } = await rolesActuales();
   if (!usuario) redirect("/entrar?next=/mis-reservas");
+  // El equipo Salvori no tiene vistas de comprador.
+  if (roles.includes("admin")) redirect("/admin");
   const { nueva, origen: origenNueva } = await searchParams;
 
   const supabase = await createClient();

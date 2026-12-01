@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { rolesActuales } from "@/lib/roles";
 import { Suspense } from "react";
 import { LogOut, Star } from "lucide-react";
 import { Cabecera } from "@/components/cabecera";
@@ -18,8 +19,10 @@ import { FormularioNombre } from "./formulario-nombre";
 export const metadata: Metadata = { title: "Mi perfil", robots: { index: false, follow: false } };
 
 async function Perfil({ searchParams }: { searchParams: Promise<{ primera?: string; next?: string }> }) {
-  const usuario = await usuarioActual();
+  const { usuario, roles } = await rolesActuales();
   if (!usuario) redirect("/entrar?next=/perfil");
+  // El equipo Salvori no tiene vistas de comprador.
+  if (roles.includes("admin")) redirect("/admin");
   const { primera, next } = await searchParams;
   const siguiente = next ? rutaSegura(next) : undefined;
 

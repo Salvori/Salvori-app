@@ -50,7 +50,7 @@ test.describe("demo del comprador: combo editado, dirección, mapa y ticket", ()
     await expect(negocio.getByLabel("Título")).toHaveValue(datos.titulo);
     await negocio.getByRole("radio", { name: "Promoción" }).click();
     await negocio.getByLabel("Precio Salvori").fill("4500");
-    await expect(negocio.getByText("Descuento: 50%")).toBeVisible(); // en vivo, al escribir
+    await expect(negocio.getByText("Descuento de 50%")).toBeVisible(); // en vivo, al escribir
     await negocio.getByRole("button", { name: "Siguiente" }).click();
     await expect(negocio.getByLabel("Vista previa")).toContainText("Promoción");
     await expect(negocio.getByLabel("Vista previa")).toContainText("−50 %");

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Store } from "lucide-react";
+import { LogOut, Store } from "lucide-react";
+import { salir } from "@/app/mis-reservas/acciones";
 import { Marca } from "@/components/marca";
 import { rolesActuales } from "@/lib/roles";
 
@@ -29,10 +30,11 @@ async function Acceso() {
       </nav>
     );
   }
-  const operador = roles.includes("negocio") || roles.includes("admin");
+  const esAdmin = roles.includes("admin");
+  const operador = roles.includes("negocio") || esAdmin;
   return (
     <nav className={nav}>
-      {roles.includes("admin") && (
+      {esAdmin && (
         <Link href="/admin" className={contorno}>
           Admin
         </Link>
@@ -42,12 +44,23 @@ async function Acceso() {
           Mi negocio
         </Link>
       )}
-      <Link href="/mis-reservas" className={pildora}>
-        Mis reservas
-      </Link>
-      <Link href="/perfil" className={pildora} aria-label="Mi perfil">
-        Perfil
-      </Link>
+      {esAdmin ? (
+        // El equipo Salvori no compra: sin «Mis reservas» ni «Perfil»; sale desde aquí.
+        <form action={salir}>
+          <button className={pildora}>
+            <LogOut className="mr-1.5 size-4" aria-hidden /> Salir
+          </button>
+        </form>
+      ) : (
+        <>
+          <Link href="/mis-reservas" className={pildora}>
+            Mis reservas
+          </Link>
+          <Link href="/perfil" className={pildora} aria-label="Mi perfil">
+            Perfil
+          </Link>
+        </>
+      )}
     </nav>
   );
 }
