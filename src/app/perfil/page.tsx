@@ -15,7 +15,7 @@ import { borrarDireccion } from "./acciones";
 import { FormularioDireccion } from "./formulario-direccion";
 import { FormularioNombre } from "./formulario-nombre";
 
-export const metadata: Metadata = { title: "Mi perfil" };
+export const metadata: Metadata = { title: "Mi perfil", robots: { index: false, follow: false } };
 
 async function Perfil({ searchParams }: { searchParams: Promise<{ primera?: string; next?: string }> }) {
   const usuario = await usuarioActual();

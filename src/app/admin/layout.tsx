@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Cabecera } from "@/components/cabecera";
 import { requerirAdmin } from "./contexto";
 
-export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin Salvori" }, robots: { index: false } };
+export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin Salvori" }, robots: { index: false, follow: false } };
 
 // El rol se verifica aquí y, otra vez, en cada página y acción (el layout no se
 // vuelve a ejecutar al navegar entre pestañas).
