@@ -5,9 +5,9 @@ import { ExploradorOfertas } from "@/components/explorador-ofertas";
 import { FormularioInteresados } from "@/components/formulario-interesados";
 import { LineaPlanes } from "@/components/linea-planes";
 import { PreferenciasCookies } from "@/components/medicion";
-import { ComoFunciona, Confianza, EjemploCombo, NegociosAliados, ParaNegocios, PREGUNTAS, Preguntas } from "@/components/portada";
+import { ComoFunciona, Confianza, EjemploCombo, NegociosAliados, ParaNegocios, PREGUNTAS, Preguntas, claveNombre } from "@/components/portada";
 import { datosPortada, jsonLd, urlSitio } from "@/lib/seo";
-import { ofertasPublicas } from "@/lib/catalogo";
+import { logosNegocios, ofertasPublicas } from "@/lib/catalogo";
 import { TEXTO_PLANES_FIJO } from "@/lib/planes";
 import { direccionGuardada } from "@/lib/direccion";
 import { usuarioActual } from "@/lib/sesion";
@@ -79,6 +79,11 @@ async function AvisameCerca() {
   );
 }
 
+async function Aliados() {
+  const logos = await logosNegocios(claveNombre).catch(() => ({}));
+  return <NegociosAliados logos={logos} />;
+}
+
 function CargandoCatalogo() {
   return (
     <div className="mx-auto max-w-5xl px-5 pb-10" aria-busy="true">
@@ -115,13 +120,13 @@ export default function Portada() {
                 href="#titulo-ofertas"
                 className="inline-flex rounded-full bg-accent px-6 py-3 font-display text-lg font-extrabold text-accent-foreground shadow-card"
               >
-                Ver combos cerca ↓
+                Comprar combos ↓
               </a>
               <a
                 href="#negocios"
-                className="inline-flex rounded-full border-2 border-primary px-6 py-3 font-display text-lg font-extrabold text-primary"
+                className="inline-flex rounded-full border-2 border-primary px-6 py-3 font-display text-lg font-extrabold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
               >
-                Tengo un negocio
+                Abrir negocio
               </a>
             </div>
           </div>
@@ -135,7 +140,9 @@ export default function Portada() {
           <AvisameCerca />
         </Suspense>
         <Confianza />
-        <NegociosAliados />
+        <Suspense fallback={<NegociosAliados />}>
+          <Aliados />
+        </Suspense>
         <ParaNegocios
           contacto={contactoNegocios()}
           precios={

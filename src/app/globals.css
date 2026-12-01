@@ -90,11 +90,26 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background font-sans text-foreground;
+    @apply bg-background font-sans text-foreground antialiased;
+    /* Source Sans 3 se lee mejor con algo más de interlineado y tamaño en celular. */
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
   }
   h1,
   h2,
   h3 {
     @apply font-display;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  /* Precios y códigos con cifras del mismo ancho: no «bailan» al alinearse entre tarjetas. */
+  .font-display {
+    font-variant-numeric: tabular-nums;
   }
 }
