@@ -31,46 +31,64 @@ async function Acceso() {
     );
   }
   const esAdmin = roles.includes("admin");
-  const operador = roles.includes("negocio") || esAdmin;
-  return (
-    <nav className={nav}>
-      {esAdmin && (
+  const esNegocio = roles.includes("negocio");
+  const salirBoton = (
+    <form action={salir}>
+      <button className={pildora}>
+        <LogOut className="mr-1.5 size-4" aria-hidden /> Salir
+      </button>
+    </form>
+  );
+  // Admin: su panel y el de negocios. Negocio: solo su panel (sin vistas de comprador). Comprador: reservas y perfil.
+  if (esAdmin) {
+    return (
+      <nav className={nav}>
         <Link href="/admin" className={contorno}>
           Admin
         </Link>
-      )}
-      {operador && (
         <Link href="/negocio" className={principal}>
           Mi negocio
         </Link>
-      )}
-      {esAdmin ? (
-        // El equipo Salvori no compra: sin «Mis reservas» ni «Perfil»; sale desde aquí.
-        <form action={salir}>
-          <button className={pildora}>
-            <LogOut className="mr-1.5 size-4" aria-hidden /> Salir
-          </button>
-        </form>
-      ) : (
-        <>
-          <Link href="/mis-reservas" className={pildora}>
-            Mis reservas
-          </Link>
-          <Link href="/perfil" className={pildora} aria-label="Mi perfil">
-            Perfil
-          </Link>
-        </>
-      )}
+        {salirBoton}
+      </nav>
+    );
+  }
+  if (esNegocio) return <nav className={nav}>{salirBoton}</nav>;
+  return (
+    <nav className={nav}>
+      <Link href="/mis-reservas" className={pildora}>
+        Mis reservas
+      </Link>
+      <Link href="/perfil" className={pildora} aria-label="Mi perfil">
+        Perfil
+      </Link>
     </nav>
+  );
+}
+
+/** El logo lleva al inicio; al negocio, a su panel (no tiene vistas de comprador). */
+async function Inicio() {
+  const { roles } = await rolesActuales();
+  const soloNegocio = roles.includes("negocio") && !roles.includes("admin");
+  return (
+    <Link href={soloNegocio ? "/negocio" : "/"} aria-label={soloNegocio ? "Salvori, ir a mi negocio" : "Salvori, ir al inicio"} className="shrink-0">
+      <Marca />
+    </Link>
   );
 }
 
 export function Cabecera() {
   return (
     <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4 sm:py-5">
-      <Link href="/" aria-label="Salvori, ir al inicio" className="shrink-0">
-        <Marca />
-      </Link>
+      <Suspense
+        fallback={
+          <Link href="/" aria-label="Salvori, ir al inicio" className="shrink-0">
+            <Marca />
+          </Link>
+        }
+      >
+        <Inicio />
+      </Suspense>
       <Suspense fallback={<span className="h-10 w-24" aria-hidden />}>
         <Acceso />
       </Suspense>

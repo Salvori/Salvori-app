@@ -65,13 +65,15 @@ test.describe("notificaciones (staging)", () => {
     const ctx = await browser.newContext();
     await ctx.addCookies(await cookiesDeSesion(USUARIOS.negocio.email, USUARIOS.negocio.password, dominio));
     const page = await ctx.newPage();
-    await page.goto(`/negocio?n=${slug}`);
-    const recuadro = page.getByRole("region", { name: "Cómo te llegan las reservas" });
-    await expect(recuadro).toContainText("Tono y aviso en esta pantalla (deja el panel abierto).");
+    // Configuración explica los canales; el sonido se activa en Reservas (donde se escucha).
+    await page.goto(`/negocio/configuracion?n=${slug}`);
+    const recuadro = page.getByRole("region", { name: "Notificaciones de reservas" });
+    await expect(recuadro).toContainText("Tono y aviso en la pestaña Reservas");
     await expect(recuadro).toContainText(USUARIOS.negocio.email);
     await expect(recuadro).toContainText("WhatsApp cuando el cliente pulse el botón");
-    await recuadro.getByRole("button", { name: "Activar sonido y avisos del navegador" }).click();
-    await expect(recuadro.getByText("Sonido y avisos activados")).toBeVisible();
+    await page.goto(`/negocio?n=${slug}`);
+    await page.getByRole("button", { name: "Activar sonido y avisos del navegador" }).click();
+    await expect(page.getByText("Sonido y avisos activados")).toBeVisible();
     await ctx.close();
   });
 

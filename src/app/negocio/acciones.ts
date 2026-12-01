@@ -144,3 +144,55 @@ export async function cambiarProgramacion(form: FormData) {
   else await supabase.from("oferta_programacion").update({ activa: d.data.accion === "reanudar" }).eq("id", d.data.id);
   revalidatePath("/negocio/ofertas");
 }
+
+const CATEGORIAS_NEGOCIO = ["desayuno", "almuerzo", "panaderia_pasteleria", "cafe", "comida_rapida", "saludable", "postres", "bebidas", "otro"] as const;
+const esquemaMiNegocio = z.object({
+  negocioId: z.uuid(),
+  nombre: z.string().trim().min(2, "Escribe el nombre del negocio.").max(80),
+  categoria: z.enum(CATEGORIAS_NEGOCIO),
+  descripcion: z.string().trim().max(300).default(""),
+  direccion: z.string().trim().min(3, "Escribe la dirección.").max(160),
+  lat: z.coerce.number().min(-90, "Ubicación no válida.").max(90, "Ubicación no válida."),
+  lng: z.coerce.number().min(-180, "Ubicación no válida.").max(180, "Ubicación no válida."),
+  horario: z.string().max(500).default(""),
+  telefono: z.string().trim().max(30).default(""),
+});
+
+/** El negocio edita sus datos (la función de la base de datos verifica que sea miembro). */
+export async function editarMiNegocio(_p: EstadoGestion, form: FormData): Promise<EstadoGestion> {
+  const d = esquemaMiNegocio.safeParse({
+    negocioId: form.get("negocioId"),
+    nombre: form.get("nombre"),
+    categoria: form.get("categoria"),
+    descripcion: form.get("descripcion") ?? "",
+    direccion: form.get("direccion"),
+    lat: form.get("lat"),
+    lng: form.get("lng"),
+    horario: form.get("horario") ?? "",
+    telefono: form.get("telefono") ?? "",
+  });
+  if (!d.success) return { error: d.error.issues[0]?.message ?? "Revisa los datos." };
+  const { telefonoWhatsApp, textoAHorario } = await import("@/lib/texto");
+  let telefono = "";
+  if (d.data.telefono) {
+    telefono = telefonoWhatsApp(d.data.telefono) ?? "";
+    if (!telefono) return { error: "Revisa el WhatsApp: un celular de 10 dígitos o el número con indicativo." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("editar_mi_negocio", {
+    p_negocio_id: d.data.negocioId,
+    p_nombre: d.data.nombre,
+    p_categoria: d.data.categoria,
+    p_descripcion: d.data.descripcion,
+    p_direccion: d.data.direccion,
+    p_lat: d.data.lat,
+    p_lng: d.data.lng,
+    p_horario: textoAHorario(d.data.horario),
+    p_telefono: telefono,
+  });
+  if (error) return { error: mensajeAmigable(error) };
+  revalidatePath("/negocio", "layout");
+  revalidatePath("/");
+  return { ok: "Cambios guardados. Así te ven los compradores." };
+}

@@ -21,8 +21,9 @@ export const metadata: Metadata = { title: "Mi perfil", robots: { index: false, 
 async function Perfil({ searchParams }: { searchParams: Promise<{ primera?: string; next?: string }> }) {
   const { usuario, roles } = await rolesActuales();
   if (!usuario) redirect("/entrar?next=/perfil");
-  // El equipo Salvori no tiene vistas de comprador.
+  // El equipo Salvori y los negocios no tienen vistas de comprador.
   if (roles.includes("admin")) redirect("/admin");
+  if (roles.includes("negocio")) redirect("/negocio");
   const { primera, next } = await searchParams;
   const siguiente = next ? rutaSegura(next) : undefined;
 

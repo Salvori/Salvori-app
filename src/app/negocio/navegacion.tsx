@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { NegocioPanel } from "@/lib/roles";
+import { CifrasHoy } from "./cifras-hoy";
 
 const PESTANAS = [
-  { ruta: "/negocio", texto: "Reservas" },
   { ruta: "/negocio/publicar", texto: "Publicar" },
   { ruta: "/negocio/ofertas", texto: "Mis ofertas" },
+  { ruta: "/negocio", texto: "Reservas" },
+  { ruta: "/negocio/configuracion", texto: "Configuración" },
 ] as const;
 
 export function NavegacionNegocio({
@@ -50,13 +53,16 @@ export function NavegacionNegocio({
           Negocio de prueba: sus ofertas no salen en el catálogo público.
         </p>
       )}
-      <nav className="mt-4 grid grid-cols-3 gap-1 rounded-full bg-secondary p-1" aria-label="Panel del negocio">
+      <Suspense fallback={<div className="mt-3 h-[4.75rem] animate-pulse rounded-2xl bg-muted" />}>
+        <CifrasHoy negocioId={negocio.id} />
+      </Suspense>
+      <nav className="mt-4 grid grid-cols-4 gap-1 rounded-full bg-secondary p-1" aria-label="Panel del negocio">
         {PESTANAS.map((p) => (
           <Link
             key={p.ruta}
             href={`${p.ruta}${q}`}
             aria-current={actual === p.ruta ? "page" : undefined}
-            className={`rounded-full py-2 text-center text-sm font-bold ${
+            className={`rounded-full px-1 py-2 text-center text-xs font-bold sm:text-sm ${
               actual === p.ruta ? "bg-primary text-primary-foreground" : "text-secondary-foreground"
             }`}
           >

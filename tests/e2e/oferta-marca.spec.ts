@@ -66,7 +66,7 @@ test.describe("oferta y marca del negocio (staging)", () => {
 
   test("el negocio ve su local en el mapa, sube su logo y publica un «Lleva y paga»", async ({ page, context, baseURL }) => {
     await context.addCookies(await cookiesDeSesion(USUARIOS.negocio.email, USUARIOS.negocio.password, new URL(baseURL!).hostname));
-    await page.goto(`/negocio?n=${slug}`);
+    await page.goto(`/negocio/configuracion?n=${slug}`);
     const local = page.getByRole("region", { name: "Tu local en Salvori" });
     await expect(local).toContainText("Calle E2E");
     await expect(local.locator(".leaflet-container .pin-local")).toBeVisible();
@@ -109,5 +109,29 @@ test.describe("oferta y marca del negocio (staging)", () => {
 
     const { data: o } = await admin().from("ofertas").select("formato, lleva, paga, tamano, precio_habitual, precio_final, cupos_total").eq("titulo", titulo).single();
     expect(o).toMatchObject({ formato: "lleva_paga", lleva: 2, paga: 1, tamano: "mediano", precio_habitual: 5000, precio_final: 2500, cupos_total: 4 });
+  });
+
+  test("el negocio solo ve su panel y edita los datos de su negocio", async ({ page, context, baseURL }) => {
+    await context.addCookies(await cookiesDeSesion(USUARIOS.negocio.email, USUARIOS.negocio.password, new URL(baseURL!).hostname));
+    await page.goto(`/negocio?n=${slug}`);
+    // Cabecera sin vistas de comprador; cifras del día debajo del nombre; pestañas nuevas.
+    await expect(page.getByRole("link", { name: "Mis reservas" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Mi perfil" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Salir" })).toBeVisible();
+    await expect(page.getByTestId("cifras-hoy")).toContainText("por confirmar");
+    const pestanas = page.getByRole("navigation", { name: "Panel del negocio" }).getByRole("link");
+    await expect(pestanas).toHaveText(["Publicar", "Mis ofertas", "Reservas", "Configuración"]);
+    await page.goto("/perfil");
+    await expect(page).toHaveURL(/\/negocio/);
+
+    // Editar mi negocio desde «Tu local en Salvori».
+    await page.goto(`/negocio/configuracion?n=${slug}`);
+    await page.getByRole("region", { name: "Tu local en Salvori" }).getByRole("link", { name: "Editar mi negocio" }).click();
+    const descripcion = `Panes de la casa ${randomUUID().slice(0, 4)}`;
+    await page.getByLabel("Descripción corta").fill(descripcion);
+    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(page.getByText("Cambios guardados.")).toBeVisible({ timeout: 20_000 });
+    const { data: n } = await admin().from("negocios").select("descripcion, activo").eq("id", datos.negocioId).single();
+    expect(n).toEqual({ descripcion, activo: true });
   });
 });

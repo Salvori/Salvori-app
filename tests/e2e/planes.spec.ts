@@ -35,14 +35,14 @@ test.describe("planes: tarjeta «Tu plan», límite al publicar y pago registrad
 
   test("el negocio ve su plan y el límite le explica por qué no publica", async ({ page, context, baseURL }) => {
     await context.addCookies(await cookiesDeSesion(USUARIOS.negocio.email, USUARIOS.negocio.password, new URL(baseURL!).hostname));
-    await page.goto(`/negocio?n=${slug}`);
+    await page.goto(`/negocio/configuracion?n=${slug}`);
     await expect(page.getByRole("heading", { name: "Tu plan: Prueba" })).toBeVisible();
     await expect(page.getByText(/Prueba gratis: te quedan 1[45] días/)).toBeVisible();
     await expect(page.getByText("5 de 5 ofertas activas")).toBeVisible();
 
     await page.goto(`/negocio/publicar?n=${slug}`);
     await publicarEnTresPasos(page, "Combo que excede el plan");
-    await expect(page.getByRole("alert")).toContainText("Llegaste al límite de tu plan Prueba: 5 ofertas activas al mismo tiempo");
+    await expect(page.getByRole("alert").filter({ hasText: "Llegaste al límite" })).toContainText("Llegaste al límite de tu plan Prueba: 5 ofertas activas al mismo tiempo");
   });
 
   test("el admin registra el pago y el negocio queda al día en Básico", async ({ page, context, baseURL }) => {
