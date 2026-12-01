@@ -11,7 +11,7 @@ import { TarjetaOferta } from "@/components/tarjeta-oferta";
 import type { OfertaTarjeta } from "@/lib/catalogo";
 import { CATEGORIA_LABEL, faltanCoordenadas, urlFoto } from "@/lib/ofertas";
 import { clientePublico } from "@/lib/supabase/publico";
-import { horarioATexto } from "@/lib/texto";
+import { horarioLegible } from "@/lib/texto";
 import { datosNegocio, jsonLd, urlSitio } from "@/lib/seo";
 import { MarcarOrigen } from "./marcar-origen";
 
@@ -73,7 +73,7 @@ async function Ficha({ params }: { params: Promise<{ slug: string }> }) {
   const negocio = { id: n.id, nombre: n.nombre, slug: n.slug, lat: n.lat, lng: n.lng, logo_url: n.logo_url };
   const ofertas: OfertaTarjeta[] = (filas ?? []).map((o) => ({ ...o, negocio, calificacion: cal }));
   const portada = urlFoto(n.foto_portada);
-  const horario = horarioATexto(n.horario);
+  const horario = horarioLegible(n.horario);
 
   return (
     <article>

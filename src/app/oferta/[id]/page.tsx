@@ -16,7 +16,7 @@ import { CATEGORIA_LABEL, descuento, textoDisponibles, urlFoto } from "@/lib/ofe
 import { VentanaRecogida } from "@/components/ventana-recogida";
 import { usuarioActual } from "@/lib/sesion";
 import { clientePublico } from "@/lib/supabase/publico";
-import { telefonoWhatsApp } from "@/lib/texto";
+import { horarioLegible, telefonoWhatsApp } from "@/lib/texto";
 import { datosOferta, jsonLd, urlSitio } from "@/lib/seo";
 import { FormularioReserva } from "./formulario-reserva";
 
@@ -52,12 +52,6 @@ export async function generateMetadata({ params }: PageProps<"/oferta/[id]">): P
   };
 }
 
-function textoHorario(horario: unknown): string | null {
-  if (!horario || typeof horario !== "object") return null;
-  const partes = Object.entries(horario as Record<string, unknown>).map(([d, h]) => `${d}: ${String(h)}`);
-  return partes.length ? partes.join(" · ") : null;
-}
-
 async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   await connection();
@@ -85,7 +79,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   const foto = urlFoto(o.foto_url);
   const agotada = o.estado === "agotada" || o.cupos_disponibles <= 0;
   const promedio = resumen ? Number(resumen.promedio) : null;
-  const horario = textoHorario(o.negocio.horario);
+  const horario = horarioLegible(o.negocio.horario, " · ") || null;
 
   return (
     <article className="text-[1.3125rem]">

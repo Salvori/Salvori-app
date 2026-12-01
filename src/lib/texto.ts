@@ -1,3 +1,5 @@
+import { hora12 } from "./formato";
+
 /** «Panadería El Morro» → «panaderia-el-morro» (formato que exige negocios.slug). */
 export function slugify(texto: string): string {
   return texto
@@ -16,6 +18,22 @@ export function horarioATexto(horario: unknown): string {
   return Object.entries(horario as Record<string, unknown>)
     .map(([dias, horas]) => `${dias}: ${String(horas)}`)
     .join("\n");
+}
+
+/**
+ * Horario para leer, en 12 h: «lun-sab: 07:00-19:00» → «lun-sab: 7 am – 7 pm».
+ * El texto editable (formularios) sigue en 24 h con horarioATexto.
+ */
+export function horarioLegible(horario: unknown, separador = "\n"): string {
+  if (!horario || typeof horario !== "object" || Array.isArray(horario)) return "";
+  return Object.entries(horario as Record<string, unknown>)
+    .map(([dias, horas]) => {
+      const legible = String(horas)
+        .replace(/\b(\d{1,2}):(\d{2})\b/g, (_, h: string, m: string) => hora12(`${h}:${m}`))
+        .replace(/\s*-\s*/g, " – ");
+      return `${dias}: ${legible}`;
+    })
+    .join(separador);
 }
 
 export function textoAHorario(texto: string): Record<string, string> {
