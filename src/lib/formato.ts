@@ -1,5 +1,5 @@
 // Formatos de Colombia: COP sin decimales («$ 12.000»). Horas para leer en 12 h
-// («3 pm», «7:30 am»); los campos de hora de los formularios siguen en 24 h.
+// («3 pm», «7:30 am»). Los <input type="time"> usan «HH:mm» por dentro y el celular los muestra en su formato.
 const cop = new Intl.NumberFormat("es-CO", {
   style: "currency",
   currency: "COP",

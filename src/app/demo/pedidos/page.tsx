@@ -11,7 +11,7 @@ function Fila({ p }: { p: Pedido }) {
   const { combos, negocios } = useDemo();
   const c = combos.find((x) => x.id === p.comboId);
   const n = negocios.find((x) => x.id === p.negocioId);
-  const fecha = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(p.creadoEn));
+  const fecha = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hourCycle: "h12" }).format(new Date(p.creadoEn));
   return (
     <li>
       <Link href={`/demo/pedidos/${p.id}`} className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-card" data-pedido={p.numero}>

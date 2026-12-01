@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Cabecera } from "@/components/cabecera";
-import { formatCOP, horaInput } from "@/lib/formato";
+import { formatCOP, hora12, horaInput } from "@/lib/formato";
 import { urlFoto } from "@/lib/ofertas";
 import { VentanaRecogida } from "@/components/ventana-recogida";
 import { createClient } from "@/lib/supabase/server";
@@ -58,7 +58,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ n?: string; pub
               <li key={p.id} data-programacion={p.plantilla_oferta_id} className={`rounded-2xl bg-card p-4 shadow-card ${p.activa ? "" : "opacity-70"}`}>
                 <p className="font-display font-bold text-primary">{p.plantilla?.titulo ?? "Oferta"}</p>
                 <p className="text-sm">
-                  {p.activa ? "Se publica" : "En pausa:"} {textoDias(p.dias_semana)} a las {horaCorta(p.hora_publicacion)}
+                  {p.activa ? "Se publica" : "En pausa:"} {textoDias(p.dias_semana)} a las <strong>{hora12(horaCorta(p.hora_publicacion))}</strong>
                 </p>
                 <form action={cambiarProgramacion} className="mt-2 flex gap-4 text-xs font-semibold">
                   <input type="hidden" name="id" value={p.id} />

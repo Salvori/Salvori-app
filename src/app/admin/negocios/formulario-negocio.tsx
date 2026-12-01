@@ -62,8 +62,8 @@ export function FormularioNegocio({ negocio }: { negocio?: NegocioEditable }) {
 
       <label className={etiqueta}>
         Horario de atención
-        <textarea name="horario" rows={2} maxLength={500} defaultValue={negocio?.horario ?? ""} placeholder={"lun-sab: 07:00-19:00\ndom: 08:00-13:00"} className={campo} />
-        <span className="text-sm font-normal text-muted-foreground">Una línea por tramo: días, dos puntos y horas.</span>
+        <textarea name="horario" rows={2} maxLength={500} defaultValue={negocio?.horario ?? ""} placeholder={"lun-sab: 7 am - 7 pm\ndom: 8 am - 1 pm"} className={campo} />
+        <span className="text-sm font-normal text-muted-foreground">Una línea por tramo: días, dos puntos y horas con am o pm (ej.: lun-sab: 7 am - 7 pm).</span>
       </label>
       <label className={etiqueta}>
         WhatsApp del negocio

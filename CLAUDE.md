@@ -21,7 +21,7 @@ Meta del MVP (6 nov 2026): 3 negocios reales publicando, reservas confirmadas y 
 
 ## Idioma y tono
 - Todo en español de Colombia (`lang="es-CO"`), incluidas las páginas 404 y de error y las validaciones.
-- COP sin decimales (`$ 12.000`). Horas para leer en 12 h y en negrita («**3 pm**», «**5:30 pm**», con `formatHora`); los campos de hora de los formularios, en 24 h (`horaInput`).
+- COP sin decimales (`$ 12.000`). Todas las horas en 12 h: para leer, en negrita («**3 pm**», «**5:30 pm**», con `formatHora`); el horario del negocio se escribe en 12 h («lun-sab: 7 am - 7 pm») y se guarda en 24 h. Los `<input type="time">` reciben «HH:mm» (`horaInput`) y el celular los muestra en 12 h.
 - Hablar de **ofertas** y **ahorro**. Nunca «sobras», «comida que se está dañando» ni «bolsa sorpresa». Verbos: reservar, recoger, ahorrar.
 - Mobile first.
 
