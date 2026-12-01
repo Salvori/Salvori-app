@@ -41,6 +41,8 @@ test.describe("flujo del comprador (staging)", () => {
     const reserva = page.locator("li[data-estado]", { hasText: datos.titulo });
     await expect(reserva.getByText("Esperando confirmación del negocio")).toBeVisible();
     await expect(reserva.getByTestId("codigo")).toHaveCount(0);
+    // Confirmar solo cuando el canal de tiempo real ya está escuchando; si no, se probaría el respaldo.
+    await expect(page.locator("html")).toHaveAttribute("data-tiempo-real", "conectado", { timeout: 30_000 });
 
     // Otro «navegador»: el negocio confirma por RPC.
     const negocio = await clienteComo(USUARIOS.negocio.email, USUARIOS.negocio.password);
