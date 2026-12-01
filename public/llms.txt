@@ -24,3 +24,4 @@ Salvori conecta a quienes compran con panaderías, pastelerías, cafés, restaur
 - [Portada y ofertas de hoy](https://salvori.co/): combos cerca, cómo funciona y preguntas frecuentes
 - [Fichas de negocios](https://salvori.co/sitemap.xml): cada negocio tiene su página en /n/<nombre> y cada oferta en /oferta/<id>
 - [Tratamiento de datos personales](https://salvori.co/privacidad)
+- [Instagram oficial @salvorioficial](https://www.instagram.com/salvorioficial/): combos y novedades

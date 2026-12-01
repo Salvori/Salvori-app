@@ -19,6 +19,8 @@ export function jsonLd(datos: unknown): string {
   return JSON.stringify(datos).replace(/</g, "\\u003c");
 }
 
+export const INSTAGRAM_SALVORI = "https://www.instagram.com/salvorioficial/";
+
 export function datosPortada(sitio: string, preguntas: ReadonlyArray<{ p: string; r: string }>) {
   return {
     "@context": "https://schema.org",
@@ -30,6 +32,8 @@ export function datosPortada(sitio: string, preguntas: ReadonlyArray<{ p: string
         url: `${sitio}/`,
         logo: `${sitio}/icons/icon-512.png`,
         slogan: LEMA,
+        // Perfiles oficiales: ayudan a buscadores y asistentes de IA a asociar la marca (confirmado por Dicson, 30 nov 2026).
+        sameAs: [INSTAGRAM_SALVORI],
         areaServed: { "@type": "City", name: "Popayán", containedInPlace: { "@type": "Country", name: "Colombia" } },
       },
       {
