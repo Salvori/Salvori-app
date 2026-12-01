@@ -7,7 +7,7 @@ import { AjustarFoto } from "@/components/ajustar-foto";
 import { createClient } from "@/lib/supabase/client";
 import { formatCOP, hora12 } from "@/lib/formato";
 import { etiquetaFormato, FORMATO_LABEL, FORMATOS, preciosLlevaPaga, type Formato } from "@/lib/esquema-oferta";
-import { CATEGORIA_LABEL, descuento, textoDescuento } from "@/lib/ofertas";
+import { CATEGORIA_ICONO, CATEGORIA_LABEL, descuento, textoDescuento } from "@/lib/ofertas";
 import { editarOferta, publicarOferta, type EstadoPublicar } from "./acciones";
 
 const campo = "rounded-xl border bg-background px-4 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -94,7 +94,7 @@ export function FormularioPublicar({
     : { varias: "unidades", reservada: "unidad reservada", reservadas: "unidades reservadas" };
   const pct = habitual > 0 && final > 0 && final < habitual ? descuento(final, habitual) : null;
 
-  const paso2Listo = f.titulo.trim().length >= 3 && f.contenido.trim().length >= 5 && pct !== null && Number(f.cupos) >= minimoCupos;
+  const paso2Listo = f.titulo.trim().length >= 3 && f.contenido.trim().length >= 5 && pct !== null && Number(f.cupos) >= minimoCupos && Boolean(f.desde) && Boolean(f.hasta);
 
   function elegirFoto(e: React.ChangeEvent<HTMLInputElement>) {
     const archivo = e.target.files?.[0];
@@ -138,7 +138,7 @@ export function FormularioPublicar({
     }
   }
 
-  const pasos = useMemo(() => ["Foto", "Qué es y precio", "Horario"], []);
+  const pasos = useMemo(() => ["Foto", "Precio y hora", "Publicar"], []);
 
   return (
     <form action={accion} className="flex flex-col gap-5">
@@ -167,13 +167,12 @@ export function FormularioPublicar({
 
       {paso === 1 && (
         <section className="flex flex-col gap-4">
-          <h2 className="font-display text-xl font-extrabold text-primary">Toma una foto real</h2>
+          <h2 className="font-display text-xl font-extrabold text-primary">Toma o elige una foto real</h2>
           <input
             ref={entradaFoto}
             id="entrada-foto"
             type="file"
             accept="image/*"
-            capture="environment"
             onChange={elegirFoto}
             className="peer sr-only"
             aria-label="Foto de la oferta"
@@ -198,6 +197,7 @@ export function FormularioPublicar({
                 <span className="flex flex-col items-center gap-2 text-primary">
                   <Camera className="size-10" aria-hidden />
                   <span className="font-display font-bold">Tomar o elegir foto</span>
+                  <span className="text-sm text-muted-foreground">Cámara o galería del celular</span>
                 </span>
               )}
             </label>
@@ -252,7 +252,7 @@ export function FormularioPublicar({
             <select value={f.categoria} onChange={set("categoria")} className={campo}>
               {Object.entries(CATEGORIA_LABEL).map(([v, t]) => (
                 <option key={v} value={v}>
-                  {t}
+                  {CATEGORIA_ICONO[v]} {t}
                 </option>
               ))}
             </select>
@@ -280,28 +280,44 @@ export function FormularioPublicar({
               </p>
             </>
           ) : (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             <label className={etiqueta}>
-              Precio habitual
-              <input value={f.precioHabitual} onChange={set("precioHabitual")} inputMode="numeric" type="number" min={0} placeholder="9000" className={campo} />
+              Cantidad
+              <input value={f.cupos} onChange={set("cupos")} inputMode="numeric" type="number" min={minimoCupos} max={200} className={campo} />
             </label>
             <label className={etiqueta}>
               Precio Salvori
               <input value={f.precioFinal} onChange={set("precioFinal")} inputMode="numeric" type="number" min={0} placeholder="6000" className={campo} />
             </label>
+            <label className={etiqueta}>
+              Valor real
+              <input value={f.precioHabitual} onChange={set("precioHabitual")} inputMode="numeric" type="number" min={0} placeholder="9000" className={campo} />
+            </label>
           </div>
           )}
           <p className={`text-sm font-semibold ${pct !== null ? "text-primary" : "text-muted-foreground"}`} aria-live="polite">
             {pct !== null
-              ? `Descuento: ${pct}% · el comprador ahorra ${formatCOP(habitual - final)}${llevaPaga ? " por paquete" : ""}`
+              ? `Descuento de ${pct}%: el cliente ahorra ${formatCOP(habitual - final)}${llevaPaga ? " por paquete" : ""}`
               : llevaPaga
                 ? "Completa lleva, paga y el precio por unidad."
-                : "El precio Salvori debe ser menor que el habitual."}
+                : "Escribe el precio Salvori y el valor real: el precio Salvori debe ser menor."}
           </p>
-          <label className={etiqueta}>
-            {llevaPaga ? "Paquetes disponibles" : "Unidades disponibles"}
-            <input value={f.cupos} onChange={set("cupos")} inputMode="numeric" type="number" min={minimoCupos} max={200} className={campo} />
-          </label>
+          {llevaPaga && (
+            <label className={etiqueta}>
+              Paquetes disponibles
+              <input value={f.cupos} onChange={set("cupos")} inputMode="numeric" type="number" min={minimoCupos} max={200} className={campo} />
+            </label>
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            <label className={etiqueta}>
+              Recoger desde
+              <input type="time" value={f.desde} onChange={set("desde")} className={campo} />
+            </label>
+            <label className={etiqueta}>
+              Hasta
+              <input type="time" value={f.hasta} onChange={set("hasta")} className={campo} />
+            </label>
+          </div>
           {edicion && edicion.reservados > 0 && (
             <p className="-mt-2 text-sm text-muted-foreground">
               Ya hay {edicion.reservados} {edicion.reservados === 1 ? unidad.reservada : unidad.reservadas}: no puedes dejar menos. Las reservas hechas
@@ -326,17 +342,7 @@ export function FormularioPublicar({
 
       {paso === 3 && (
         <section className="flex flex-col gap-4">
-          <h2 className="font-display text-xl font-extrabold text-primary">Cuándo se recoge</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <label className={etiqueta}>
-              Desde
-              <input type="time" value={f.desde} onChange={set("desde")} className={campo} />
-            </label>
-            <label className={etiqueta}>
-              Hasta
-              <input type="time" value={f.hasta} onChange={set("hasta")} className={campo} />
-            </label>
-          </div>
+          <h2 className="font-display text-xl font-extrabold text-primary">Revisa y publica</h2>
           <label className={etiqueta}>
             Minutos de preparación después de confirmar
             <input type="number" min={0} max={240} value={f.preparacion} onChange={set("preparacion")} className={campo} />

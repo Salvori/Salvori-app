@@ -94,7 +94,7 @@ export default function NuevoCombo() {
                 <span className="text-xs text-muted-foreground">Opcional en la demo</span>
               </span>
             )}
-            <input type="file" accept="image/*" capture="environment" onChange={elegirFoto} className="sr-only" aria-label="Foto del combo" />
+            <input type="file" accept="image/*" onChange={elegirFoto} className="sr-only" aria-label="Foto del combo" />
           </label>
 
           <fieldset>

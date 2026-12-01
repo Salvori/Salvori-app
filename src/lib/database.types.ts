@@ -12,6 +12,31 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "14.18"
   }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       calificaciones: {
@@ -26,6 +51,7 @@ export type Database = {
           negocio_id: string
           reserva_id: string
         }
+        ComputedFields: never
         Insert: {
           aseo: number
           atencion: number
@@ -73,6 +99,7 @@ export type Database = {
           lng: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string
           direccion: string
@@ -98,6 +125,7 @@ export type Database = {
           origen: string
           tipo: Database["public"]["Enums"]["tipo_evento"]
         }
+        ComputedFields: never
         Insert: {
           creado_en?: string
           id?: string
@@ -146,6 +174,7 @@ export type Database = {
           ultimo_envio: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           autoriza_datos: boolean
           autorizado_en?: string
@@ -182,6 +211,7 @@ export type Database = {
           negocio_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           creado_en?: string
           negocio_id: string
@@ -211,7 +241,7 @@ export type Database = {
           direccion: string
           es_prueba: boolean
           foto_portada: string | null
-          horario: Json
+          horario: NonNullable<Json>
           id: string
           lat: number
           lng: number
@@ -220,6 +250,7 @@ export type Database = {
           slug: string
           telefono_whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           categoria: Database["public"]["Enums"]["categoria"]
@@ -228,7 +259,7 @@ export type Database = {
           direccion?: string
           es_prueba?: boolean
           foto_portada?: string | null
-          horario?: Json
+          horario?: NonNullable<Json>
           id?: string
           lat: number
           lng: number
@@ -245,7 +276,7 @@ export type Database = {
           direccion?: string
           es_prueba?: boolean
           foto_portada?: string | null
-          horario?: Json
+          horario?: NonNullable<Json>
           id?: string
           lat?: number
           lng?: number
@@ -267,6 +298,7 @@ export type Database = {
           plantilla_oferta_id: string
           ultima_publicacion: string | null
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           creado_en?: string
@@ -330,6 +362,7 @@ export type Database = {
           tipo: Database["public"]["Enums"]["tipo_oferta"]
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           categoria: Database["public"]["Enums"]["categoria"]
           contenido: string
@@ -396,6 +429,7 @@ export type Database = {
           oferta_id: string
           procesada_en: string
         }
+        ComputedFields: never
         Insert: {
           enviados?: number
           oferta_id: string
@@ -429,6 +463,7 @@ export type Database = {
           registrado_por: string | null
           valor: number
         }
+        ComputedFields: never
         Insert: {
           creado_en?: string
           id?: string
@@ -481,6 +516,7 @@ export type Database = {
           orden: number
           precio_mensual: number
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           creado_en?: string
@@ -529,6 +565,7 @@ export type Database = {
           recogida_hasta: string
           solicitada_en: string
         }
+        ComputedFields: never
         Insert: {
           cancelada_en?: string | null
           cantidad: number
@@ -598,6 +635,7 @@ export type Database = {
           plan_id: string
           vence_en: string
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string
           estado?: Database["public"]["Enums"]["estado_suscripcion"]
@@ -637,6 +675,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -684,9 +723,9 @@ export type Database = {
         Args: { p_logo_url: string; p_negocio_id: string }
         Returns: undefined
       }
-      cerrar_vencidas: { Args: never; Returns: Json }
+      cerrar_vencidas: { Args: Record<PropertyKey, never>; Returns: Json }
       contacto_negocios_comprador: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           negocio_id: string
           telefono_whatsapp: string
@@ -743,6 +782,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      eliminar_negocio: { Args: { p_negocio_id: string }; Returns: string[] }
       es_miembro_negocio: { Args: { negocio: string }; Returns: boolean }
       estado_planes: {
         Args: { p_negocio?: string }
@@ -766,15 +806,18 @@ export type Database = {
         Returns: boolean
       }
       incumplimientos_recientes: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           negocio_id: string
           total: number
         }[]
       }
-      marcar_suscripciones_vencidas: { Args: never; Returns: number }
+      marcar_suscripciones_vencidas: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       mis_reservas: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           calificada: boolean
           cantidad: number
@@ -813,7 +856,10 @@ export type Database = {
         Returns: undefined
       }
       oferta_tiene_reservas: { Args: { oferta: string }; Returns: boolean }
-      publicar_programadas: { Args: never; Returns: number }
+      publicar_programadas: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       puede_escribir_foto: { Args: { nombre: string }; Returns: boolean }
       puntaje_comprador: {
         Args: { uid: string }
@@ -1086,6 +1132,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       app_role: ["comprador", "negocio", "admin"],

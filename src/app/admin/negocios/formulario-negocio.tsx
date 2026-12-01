@@ -2,10 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { useActionState, useState } from "react";
-import { Navigation } from "lucide-react";
-import { CATEGORIA_LABEL, CENTRO_POPAYAN } from "@/lib/ofertas";
+import { Link2, Navigation } from "lucide-react";
+import { CATEGORIA_ICONO, CATEGORIA_LABEL, CENTRO_POPAYAN, distanciaKm } from "@/lib/ofertas";
 import { slugify } from "@/lib/texto";
-import { guardarNegocio, type EstadoAdmin } from "../acciones";
+import { guardarNegocio, ubicarConEnlace, type EstadoAdmin } from "../acciones";
 
 const SelectorMapa = dynamic(() => import("@/components/selector-mapa"), {
   ssr: false,
@@ -52,6 +52,25 @@ export function FormularioNegocio({ negocio }: { negocio?: NegocioEditable }) {
     );
   }
 
+  const [enlace, setEnlace] = useState("");
+  const [avisoEnlace, setAvisoEnlace] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
+  const [leyendoEnlace, setLeyendoEnlace] = useState(false);
+
+  async function ubicarDesdeEnlace() {
+    setLeyendoEnlace(true);
+    setAvisoEnlace(null);
+    const r = await ubicarConEnlace(enlace);
+    setLeyendoEnlace(false);
+    if ("error" in r) return setAvisoEnlace({ tipo: "error", texto: r.error });
+    setPunto(r);
+    const lejos = distanciaKm(r, CENTRO_POPAYAN) > 15;
+    setAvisoEnlace(
+      lejos
+        ? { tipo: "error", texto: "Listo, pero ese punto queda fuera de Popayán. Revisa que sea el local correcto." }
+        : { tipo: "ok", texto: "Ubicamos el local con el enlace. Revisa el pin y ajústalo si hace falta." },
+    );
+  }
+
   return (
     <form action={accion} className="flex flex-col gap-4">
       {negocio && <input type="hidden" name="id" value={negocio.id} />}
@@ -68,7 +87,7 @@ export function FormularioNegocio({ negocio }: { negocio?: NegocioEditable }) {
         <select name="categoria" defaultValue={negocio?.categoria ?? "panaderia_pasteleria"} className={campo}>
           {Object.entries(CATEGORIA_LABEL).map(([v, t]) => (
             <option key={v} value={v}>
-              {t}
+              {CATEGORIA_ICONO[v]} {t}
             </option>
           ))}
         </select>
@@ -84,6 +103,36 @@ export function FormularioNegocio({ negocio }: { negocio?: NegocioEditable }) {
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1.5 font-semibold">Ubicación en el mapa</legend>
+        <div className="flex flex-col gap-2 rounded-2xl bg-secondary/60 p-3">
+          <label htmlFor="enlace-maps" className="text-sm font-semibold">
+            Pega el enlace de Google Maps del local
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="enlace-maps"
+              type="url"
+              inputMode="url"
+              value={enlace}
+              onChange={(e) => setEnlace(e.target.value)}
+              placeholder="https://maps.app.goo.gl/…"
+              className={`${campo} min-w-0 flex-1`}
+            />
+            <button
+              type="button"
+              onClick={ubicarDesdeEnlace}
+              disabled={leyendoEnlace || enlace.trim().length < 10}
+              className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 font-bold text-primary-foreground disabled:opacity-50"
+            >
+              <Link2 className="size-4" aria-hidden /> {leyendoEnlace ? "Ubicando…" : "Ubicar"}
+            </button>
+          </div>
+          <p className="text-xs text-muted-foreground">En Google Maps: abre el negocio → Compartir → Copiar vínculo.</p>
+          {avisoEnlace && (
+            <p className={`text-sm font-semibold ${avisoEnlace.tipo === "ok" ? "text-primary" : "text-mandarina-texto"}`} role={avisoEnlace.tipo === "ok" ? "status" : "alert"}>
+              {avisoEnlace.texto}
+            </p>
+          )}
+        </div>
         <button type="button" onClick={usarUbicacion} className="flex items-center justify-center gap-2 rounded-full border border-primary px-4 py-3 font-bold text-primary">
           <Navigation className="size-4" aria-hidden /> {gps === "buscando" ? "Buscando…" : "Usar mi ubicación actual"}
         </button>

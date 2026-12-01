@@ -7,8 +7,9 @@ import { NavegacionAdmin } from "./navegacion";
 
 export const metadata: Metadata = { title: "Negocios" };
 
-export default async function AdminNegocios() {
+export default async function AdminNegocios(props: PageProps<"/admin">) {
   await requerirAdmin();
+  const { eliminado } = (await props.searchParams) as { eliminado?: string };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("negocios")
@@ -27,6 +28,11 @@ export default async function AdminNegocios() {
   return (
     <>
       <NavegacionAdmin actual="/admin" />
+      {eliminado && (
+        <p className="mb-4 rounded-2xl bg-secondary px-4 py-3 font-semibold text-secondary-foreground" role="status">
+          Negocio eliminado.
+        </p>
+      )}
       <p className="mb-4 rounded-2xl bg-card p-4 shadow-card">
         <span className="font-display text-2xl font-extrabold text-primary">{interesados ?? "—"}</span>{" "}
         <span className="text-muted-foreground">interesados en «Avísame cuando haya combos cerca»</span>

@@ -20,6 +20,19 @@ export const CATEGORIA_LABEL: Record<string, string> = {
   otro: "Otro",
 };
 
+/** Ícono de cada categoría en las listas desplegables (un <option> nativo solo admite texto, por eso emoji). */
+export const CATEGORIA_ICONO: Record<string, string> = {
+  desayuno: "🍳",
+  almuerzo: "🍛",
+  panaderia_pasteleria: "🥐",
+  cafe: "☕",
+  comida_rapida: "🍔",
+  saludable: "🥗",
+  postres: "🍰",
+  bebidas: "🥤",
+  otro: "🍽️",
+};
+
 /** Distancia en km con la fórmula de Haversine. */
 export function distanciaKm(a: Punto, b: Punto): number {
   const R = 6371;
