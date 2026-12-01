@@ -26,7 +26,7 @@ describe("ofertas", () => {
   });
 
   it("muestra la ventana en hora de Colombia", () => {
-    expect(textoVentana("2026-11-06T22:00:00Z", "2026-11-07T00:00:00Z")).toBe("Recoge de 17:00 a 19:00");
+    expect(textoVentana("2026-11-06T22:00:00Z", "2026-11-07T00:00:00Z")).toBe("Recoge de 5 pm a 7 pm");
   });
 
   it("ordena por distancia y luego por la ventana que cierra antes", () => {

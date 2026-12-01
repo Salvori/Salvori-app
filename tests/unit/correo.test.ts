@@ -34,7 +34,7 @@ describe("correo de la reserva", () => {
     const c = correoReserva(base);
     expect(c.asunto).toBe("Reserva confirmada en Panadería El Morro: ya puedes ir");
     expect(c.texto).toContain("Tu código de recogida: AB12CD");
-    expect(c.texto).toContain("Recoge de 17:00 a 19:00 en Panadería El Morro (Barrio El Morro).");
+    expect(c.texto).toContain("Recoge de 5 pm a 7 pm en Panadería El Morro (Barrio El Morro).");
     expect(c.texto).toContain("Total: $ 12.000. Se paga en el local al recoger");
     expect(c.texto).toContain("https://salvori.example/mis-reservas");
     expect(c.html).toContain("AB12CD");

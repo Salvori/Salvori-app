@@ -5,7 +5,7 @@ import { useActionState, useMemo, useRef, useState } from "react";
 import { Camera, ChevronLeft, Clock } from "lucide-react";
 import { AjustarFoto } from "@/components/ajustar-foto";
 import { createClient } from "@/lib/supabase/client";
-import { formatCOP } from "@/lib/formato";
+import { formatCOP, hora12 } from "@/lib/formato";
 import { etiquetaFormato, FORMATO_LABEL, FORMATOS, preciosLlevaPaga, type Formato } from "@/lib/esquema-oferta";
 import { CATEGORIA_LABEL, descuento, textoDescuento } from "@/lib/ofertas";
 import { editarOferta, publicarOferta, type EstadoPublicar } from "./acciones";
@@ -367,7 +367,7 @@ export function FormularioPublicar({
                 <span className="text-sm text-muted-foreground line-through">{formatCOP(habitual)}</span>
               </p>
               <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-                <Clock className="size-4" aria-hidden /> Recoge de {f.desde} a {f.hasta} · {Math.max(0, Number(f.cupos) - (edicion?.reservados ?? 0))} {unidad.varias} disponibles
+                <Clock className="size-4" aria-hidden /> Recoge de <strong className="text-foreground">{hora12(f.desde)}</strong> a <strong className="text-foreground">{hora12(f.hasta)}</strong> · {Math.max(0, Number(f.cupos) - (edicion?.reservados ?? 0))} {unidad.varias} disponibles
               </p>
             </div>
           </div>

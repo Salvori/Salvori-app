@@ -3,8 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Cabecera } from "@/components/cabecera";
-import { formatCOP, formatHora } from "@/lib/formato";
-import { textoVentana, urlFoto } from "@/lib/ofertas";
+import { formatCOP, horaInput } from "@/lib/formato";
+import { urlFoto } from "@/lib/ofertas";
+import { VentanaRecogida } from "@/components/ventana-recogida";
 import { createClient } from "@/lib/supabase/server";
 import { instanteActual } from "@/lib/tiempo";
 import { horaCorta, textoDias } from "@/lib/programacion";
@@ -100,7 +101,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ n?: string; pub
                     {formatCOP(o.precio_final)} <span className="text-muted-foreground line-through">{formatCOP(o.precio_habitual)}</span>
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {o.vigente ? ESTADO[o.estado] : "Cerrada"} · {o.cupos_disponibles}/{o.cupos_total} unidades · {textoVentana(o.recogida_desde, o.recogida_hasta)}
+                    {o.vigente ? ESTADO[o.estado] : "Cerrada"} · {o.cupos_disponibles}/{o.cupos_total} unidades · <VentanaRecogida desde={o.recogida_desde} hasta={o.recogida_hasta} />
                   </p>
                   <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                     {o.vigente && (
@@ -120,7 +121,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ n?: string; pub
                   </div>
                   <ProgramarOferta
                     ofertaId={o.id}
-                    horaInicial={porOferta.has(o.id) ? horaCorta(porOferta.get(o.id)!.hora_publicacion) : formatHora(o.recogida_desde)}
+                    horaInicial={porOferta.has(o.id) ? horaCorta(porOferta.get(o.id)!.hora_publicacion) : horaInput(o.recogida_desde)}
                     diasIniciales={porOferta.get(o.id)?.dias_semana}
                   />
                 </div>

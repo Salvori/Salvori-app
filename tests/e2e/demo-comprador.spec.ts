@@ -60,7 +60,13 @@ test.describe("demo del comprador: combo editado, dirección, mapa y ticket", ()
     expect(editada).toEqual({ precio_final: 4500, formato: "promocion", tipo: "comercial" });
 
     // --- El comprador guarda su dirección (pin en el mapa) ---
-    const ctxComprador = await browser.newContext({ ...test.info().project.use, baseURL });
+    // GPS simulado en el centro de Popayán: el pin por defecto no se puede guardar sin confirmar un punto.
+    const ctxComprador = await browser.newContext({
+      ...test.info().project.use,
+      baseURL,
+      geolocation: { latitude: 2.4448, longitude: -76.6147 },
+      permissions: ["geolocation"],
+    });
     await ctxComprador.addCookies(await cookiesDeSesion(USUARIOS.comprador.email, USUARIOS.comprador.password, dominio));
     const comprador = await ctxComprador.newPage();
     await comprador.goto("/");
@@ -71,10 +77,9 @@ test.describe("demo del comprador: combo editado, dirección, mapa y ticket", ()
     await comprador.getByRole("button", { name: "Ubicar en el mapa" }).click();
     // En pruebas el geocodificador está apagado (SALVORI_GEOCODIFICADOR=desactivado): se mueve el pin a mano.
     await expect(comprador.getByText(/La ubicamos|No pudimos buscar|No encontramos/)).toBeVisible({ timeout: 15_000 });
-    const mapa = comprador.locator(".leaflet-container");
-    await expect(mapa.locator(".pin-comprador")).toBeVisible();
-    const caja = (await mapa.boundingBox())!;
-    await comprador.mouse.click(caja.x + caja.width / 2 + 30, caja.y + caja.height / 2 + 20);
+    await expect(comprador.locator(".leaflet-container .pin-comprador")).toBeVisible();
+    await comprador.getByRole("button", { name: "Usar mi ubicación actual" }).click();
+    await expect(comprador.getByText(/Usamos tu ubicación actual/)).toBeVisible();
     await comprador.getByRole("button", { name: "Guardar dirección" }).click();
     await expect(comprador).toHaveURL(new URL("/", baseURL).toString(), { timeout: 20_000 }); // vuelve a la portada (next=/)
     const { data: dir } = await admin().from("direcciones_comprador").select("direccion, lat, lng").eq("user_id", compradorId).single();
@@ -83,16 +88,17 @@ test.describe("demo del comprador: combo editado, dirección, mapa y ticket", ()
     expect(Math.abs(dir!.lng + 76.6063)).toBeLessThan(0.02);
 
     // --- Ve la tarjeta con etiqueta, descuento y distancia desde su dirección ---
-    await expect(comprador.getByText("Distancias en línea recta desde tu dirección: Calle 5 # 4-50, Centro.")).toBeVisible();
+    await expect(comprador.getByText(/ordenados desde tu dirección/)).toBeVisible();
     const tarjeta = comprador.locator("article", { hasText: datos.titulo });
-    await expect(tarjeta.getByText("Promoción")).toBeVisible();
+    await expect(tarjeta.getByText("Promoción", { exact: true }).first()).toBeVisible();
     await expect(tarjeta.getByText("−50 %")).toBeVisible();
     await expect(tarjeta.getByText("3 unidades disponibles")).toBeVisible();
     await expect(tarjeta.getByText(/min a pie/)).toBeVisible();
     await expect(tarjeta.locator(".line-through")).toHaveText("$ 9.000");
 
     // --- Mapa: su pin y el del negocio, con popup y enlace a la ficha ---
-    await comprador.getByRole("button", { name: "Mapa", exact: true }).click();
+    await tarjeta.getByRole("button", { name: "Ver en el mapa" }).click();
+    await expect(comprador.getByRole("dialog", { name: "Combos en el mapa" })).toBeVisible();
     const mapaOfertas = comprador.locator(".leaflet-container");
     await expect(mapaOfertas.locator(".pin-comprador")).toBeVisible();
     const pin = mapaOfertas.locator(`.pin-negocio[title="${nombreNegocio}"]`);
@@ -126,7 +132,7 @@ test.describe("demo del comprador: combo editado, dirección, mapa y ticket", ()
     await expect(ticket).toContainText(`1 × ${datos.titulo}`);
     await expect(ticket).toContainText(nombreNegocio);
     await expect(ticket).toContainText("Calle E2E");
-    await expect(ticket).toContainText(/Recoge de \d{2}:\d{2} a \d{2}:\d{2}/);
+    await expect(ticket).toContainText(/Recoge de \d{1,2}(:\d{2})?\s[ap]m a \d{1,2}(:\d{2})?\s[ap]m/);
     await expect(ticket).toContainText("Pagas en el local al recoger · $ 4.500");
 
     const [png] = await Promise.all([comprador.waitForEvent("download"), miReserva.getByRole("button", { name: "Descargar imagen" }).click()]);

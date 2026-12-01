@@ -10,6 +10,7 @@ import { etiquetaFormato } from "@/lib/esquema-oferta";
 import { ESTADO_COMPRADOR, muestraCodigo, textoEstado, type EstadoReserva } from "@/lib/estados";
 import { formatCOP } from "@/lib/formato";
 import { textoVentana } from "@/lib/ofertas";
+import { VentanaRecogida } from "@/components/ventana-recogida";
 import { instanteActual } from "@/lib/tiempo";
 import { usuarioActual } from "@/lib/sesion";
 import { enlaceWhatsApp, mensajePedidoWhatsApp } from "@/lib/texto";
@@ -140,7 +141,9 @@ async function Lista({ searchParams }: { searchParams: Promise<Busqueda> }) {
                 <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
                   <li className="flex items-center gap-2">
                     <Clock className="size-4 shrink-0" aria-hidden />
-                    {textoVentana(r.recogida_desde, r.recogida_hasta)}
+                    <span>
+                      <VentanaRecogida desde={r.recogida_desde} hasta={r.recogida_hasta} />
+                    </span>
                   </li>
                   {r.negocio_direccion && (
                     <li className="flex items-center gap-2">

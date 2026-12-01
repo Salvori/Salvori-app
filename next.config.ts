@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
     ],
   },
+  // Slugs corregidos: los enlaces viejos ya compartidos siguen funcionando.
+  async redirects() {
+    return [{ source: "/n/wffcafe", destination: "/n/waffcake", permanent: true }];
+  },
   turbopack: {
     rules: {
       "*.css": {

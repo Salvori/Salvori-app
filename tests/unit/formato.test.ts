@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCOP, formatHora } from "@/lib/formato";
+import { formatCOP, formatHora, hora12, horaInput } from "@/lib/formato";
 
 describe("formatCOP", () => {
   it("muestra pesos sin decimales y con punto de miles", () => {
@@ -8,8 +8,19 @@ describe("formatCOP", () => {
 });
 
 describe("formatHora", () => {
-  it("muestra la hora de Colombia en 24 h", () => {
-    // 22:30 UTC = 17:30 en Bogotá (UTC−5).
-    expect(formatHora("2026-11-06T22:30:00Z")).toBe("17:30");
+  it("muestra la hora de Colombia en 12 h", () => {
+    // 22:30 UTC = 17:30 en Bogotá (UTC-5).
+    expect(formatHora("2026-11-06T22:30:00Z")).toBe("5:30 pm");
+    expect(formatHora("2026-11-06T20:00:00Z")).toBe("3 pm");
+    expect(formatHora("2026-11-06T08:00:00Z")).toBe("3 am");
+    expect(formatHora("2026-11-06T17:00:00Z")).toBe("12 pm");
+    expect(formatHora("2026-11-06T05:00:00Z")).toBe("12 am");
+  });
+});
+
+describe("horaInput y hora12", () => {
+  it("los formularios siguen en 24 h y se convierten para mostrar", () => {
+    expect(horaInput("2026-11-06T22:30:00Z")).toBe("17:30");
+    expect(hora12("09:05")).toBe("9:05 am");
   });
 });

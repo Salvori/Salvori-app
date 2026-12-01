@@ -1,4 +1,5 @@
 "use client";
+import { formatHora } from "@/lib/formato";
 
 // Demo de frontend: datos de muestra guardados en el navegador (localStorage).
 // No toca Supabase. Lo que reserva el cliente le llega al negocio en el mismo
@@ -270,7 +271,7 @@ export function cierraEn(hasta: string): string {
 }
 
 export function hora(iso: string): string {
-  return new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+  return formatHora(iso);
 }
 
 /** Dos franjas de recogida dentro de la ventana del combo. */
