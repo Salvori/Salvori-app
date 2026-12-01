@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Clock, Map as MapaIcono, MapPin, Star } from "lucide-react";
 import { formatCOP } from "@/lib/formato";
 import { etiquetaFormato } from "@/lib/esquema-oferta";
-import { CATEGORIA_LABEL, textoDescuento, textoDisponibles, textoDistancia, textoVentana, urlFoto } from "@/lib/ofertas";
+import { CATEGORIA_LABEL, textoDescuento, textoDisponibles, textoDistancia, urlFoto } from "@/lib/ofertas";
+import { VentanaRecogida } from "@/components/ventana-recogida";
 import { LogoNegocio } from "./logo-negocio";
 import type { OfertaTarjeta } from "@/lib/catalogo";
 
@@ -88,7 +89,9 @@ export function TarjetaOferta({
           )}
           <span className="flex items-center gap-1">
             <Clock className="size-4" aria-hidden />
-            {textoVentana(oferta.recogida_desde, oferta.recogida_hasta)}
+            <span>
+              <VentanaRecogida desde={oferta.recogida_desde} hasta={oferta.recogida_hasta} />
+            </span>
           </span>
         </div>
         {agotada ? (
@@ -107,7 +110,7 @@ export function TarjetaOferta({
           <button
             type="button"
             onClick={onVerMapa}
-            className="mx-auto mt-2 inline-flex min-h-10 items-center gap-1.5 px-3 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            className="mx-auto mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-accent px-4 font-display text-sm font-bold text-accent-foreground transition-transform hover:-translate-y-0.5"
           >
             <MapaIcono className="size-4" aria-hidden /> Ver en el mapa
           </button>

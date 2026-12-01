@@ -1,6 +1,6 @@
 import "server-only";
 import type { OfertaInicial } from "@/app/negocio/publicar/formulario-publicar";
-import { formatHora } from "@/lib/formato";
+import { horaInput } from "@/lib/formato";
 import { esFormato } from "@/lib/esquema-oferta";
 import { urlFoto } from "@/lib/ofertas";
 import { createClient } from "@/lib/supabase/server";
@@ -44,7 +44,7 @@ export async function ofertaGuardada(
         ? { lleva: String(o.lleva), paga: String(o.paga), precioUnitario: String(Math.round(o.precio_final / o.paga)) }
         : {}),
       cupos: String(o.cupos_total),
-      ...(vigente ? { desde: formatHora(o.recogida_desde), hasta: formatHora(o.recogida_hasta) } : {}),
+      ...(vigente ? { desde: horaInput(o.recogida_desde), hasta: horaInput(o.recogida_hasta) } : {}),
       preparacion: String(o.tiempo_preparacion_min ?? 10),
     },
     reservados: o.cupos_total - o.cupos_disponibles,

@@ -20,7 +20,7 @@ async function Acceso() {
   if (!usuario) {
     return (
       <nav className={nav}>
-        <Link href="/#negocios" className={destacado}>
+        <Link href="/entrar" className={destacado}>
           <Store className="size-4" aria-hidden /> Abrir negocio
         </Link>
         <Link href="/entrar" className={pildora}>

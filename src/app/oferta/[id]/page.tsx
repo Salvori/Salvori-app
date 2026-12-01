@@ -12,7 +12,8 @@ import { LogoNegocio } from "@/components/logo-negocio";
 import { etiquetaFormato } from "@/lib/esquema-oferta";
 import { COOKIE_ORIGEN, origenValido } from "@/lib/origen";
 import { formatCOP, formatHora } from "@/lib/formato";
-import { CATEGORIA_LABEL, descuento, textoDisponibles, textoVentana, urlFoto } from "@/lib/ofertas";
+import { CATEGORIA_LABEL, descuento, textoDisponibles, urlFoto } from "@/lib/ofertas";
+import { VentanaRecogida } from "@/components/ventana-recogida";
 import { usuarioActual } from "@/lib/sesion";
 import { clientePublico } from "@/lib/supabase/publico";
 import { telefonoWhatsApp } from "@/lib/texto";
@@ -166,12 +167,16 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
         <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
           <li className="flex items-center gap-2">
             <Clock className="size-4 shrink-0" aria-hidden />
-            {textoVentana(o.recogida_desde, o.recogida_hasta)}
+            <span>
+              <VentanaRecogida desde={o.recogida_desde} hasta={o.recogida_hasta} />
+            </span>
           </li>
           {o.tipo === "lote" && o.elaborado_en ? (
             <li className="flex items-center gap-2">
               <ChefHat className="size-4 shrink-0" aria-hidden />
-              Elaborado hoy a las {formatHora(o.elaborado_en)}
+              <span>
+                Elaborado hoy a las <strong className="font-bold text-foreground">{formatHora(o.elaborado_en)}</strong>
+              </span>
             </li>
           ) : o.tiempo_preparacion_min ? (
             <li className="flex items-center gap-2">

@@ -93,7 +93,10 @@ export function TicketReserva({ d }: { d: DatosTicket }) {
             <div>
               <p className="font-semibold">{d.negocio}</p>
               {d.direccion && <p className="text-muted-foreground">{d.direccion}</p>}
-              <p className="mt-1">{d.ventana}</p>
+              <p className="mt-1">
+                {/* Las horas («3 pm») van en negrita, como en el resto de vistas. */}
+                {d.ventana.split(/(\d{1,2}(?::\d{2})? [ap]m)/).map((parte, i) => (i % 2 ? <strong key={i}>{parte}</strong> : parte))}
+              </p>
             </div>
           </div>
           <div className="rounded-xl border-2 border-dashed border-primary/40 bg-background px-4 py-3 text-center">

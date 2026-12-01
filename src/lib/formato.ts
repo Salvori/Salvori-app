@@ -1,4 +1,5 @@
-// Formatos de Colombia: COP sin decimales («$ 12.000») y horas en 24 h.
+// Formatos de Colombia: COP sin decimales («$ 12.000»). Horas para leer en 12 h
+// («3 pm», «7:30 am»); los campos de hora de los formularios siguen en 24 h.
 const cop = new Intl.NumberFormat("es-CO", {
   style: "currency",
   currency: "COP",
@@ -18,6 +19,21 @@ const hora = new Intl.DateTimeFormat("es-CO", {
   timeZone: "America/Bogota",
 });
 
-export function formatHora(fecha: Date | string): string {
+/** «HH:mm» en 24 h, hora de Colombia: valor de los campos <input type="time">. */
+export function horaInput(fecha: Date | string): string {
   return hora.format(typeof fecha === "string" ? new Date(fecha) : fecha);
+}
+
+/** «15:00» → «3 pm»; «07:30» → «7:30 am». Espacio duro para que no se parta. */
+export function hora12(hhmm: string): string {
+  const [h, m] = hhmm.split(":").map(Number);
+  if (Number.isNaN(h)) return hhmm;
+  const sufijo = h < 12 ? "am" : "pm";
+  const h12 = h % 12 || 12;
+  return `${m ? `${h12}:${String(m).padStart(2, "0")}` : h12} ${sufijo}`;
+}
+
+/** Hora para mostrar, en 12 h y hora de Colombia: «3 pm», «5:30 pm». */
+export function formatHora(fecha: Date | string): string {
+  return hora12(horaInput(fecha));
 }

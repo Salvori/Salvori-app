@@ -28,13 +28,13 @@ afterEach(() => {
 });
 
 describe("mensaje de WhatsApp del comprador", () => {
-  const base = { titulo: "Café con pandebono x2", cantidad: 2, comprador: "Laura", ventana: "Recoge de 17:00 a 19:00" };
+  const base = { titulo: "Café con pandebono x2", cantidad: 2, comprador: "Laura", ventana: "Recoge de 5 pm a 7 pm" };
 
   it("con código cuando el negocio ya confirmó", () => {
     const m = mensajePedidoWhatsApp({ ...base, codigo: "K7Q4MZ" });
     expect(m).toContain("2 × Café con pandebono x2");
     expect(m).toContain("A nombre de: Laura");
-    expect(m).toContain("Recoge de 17:00 a 19:00");
+    expect(m).toContain("Recoge de 5 pm a 7 pm");
     expect(m).toContain("Código: K7Q4MZ");
   });
 
@@ -73,7 +73,7 @@ describe("correo al negocio", () => {
     const c = correoNegocio(base);
     expect(c.asunto).toBe("Nueva reserva en Panadería El Morro: 2 × Combo <bono>");
     expect(c.texto).toContain("A nombre de: Laura");
-    expect(c.texto).toContain("Recoge de 17:00 a 19:00. Total: $ 12.000");
+    expect(c.texto).toContain("Recoge de 5 pm a 7 pm. Total: $ 12.000");
     expect(c.texto).toContain("Observaciones: Llego 10 min tarde");
     expect(c.texto).toContain("https://salvori.example/negocio?n=el-morro");
     expect(c.html).toContain("Combo &lt;bono&gt;");
@@ -100,7 +100,7 @@ describe("WhatsApp Cloud (apagado por defecto)", () => {
     negocio: "Panadería El Morro",
     pedido: "2 × Combo",
     comprador: "Laura",
-    ventana: "Recoge de 17:00 a 19:00",
+    ventana: "Recoge de 5 pm a 7 pm",
     enlace: "https://salvori.example/negocio?n=el-morro",
   };
   const ENV = { WHATSAPP_TOKEN: "token-de-prueba", WHATSAPP_PHONE_ID: "123456", WHATSAPP_PLANTILLA: "nueva_reserva" };
@@ -133,7 +133,7 @@ describe("WhatsApp Cloud (apagado por defecto)", () => {
       "Panadería El Morro",
       "2 × Combo",
       "Laura",
-      "Recoge de 17:00 a 19:00",
+      "Recoge de 5 pm a 7 pm",
       "https://salvori.example/negocio?n=el-morro",
     ]);
   });

@@ -120,8 +120,8 @@ export function TarjetaReserva({
         {r.cantidad} × {r.titulo}
       </p>
       <p className="text-sm">
-        <strong>{r.nombre_comprador}</strong> · {formatCOP(r.precio_unitario * r.cantidad)} · recoge de {formatHora(r.recogida_desde)} a{" "}
-        {formatHora(r.recogida_hasta)}
+        <strong>{r.nombre_comprador}</strong> · {formatCOP(r.precio_unitario * r.cantidad)} · recoge de <strong>{formatHora(r.recogida_desde)}</strong> a{" "}
+        <strong>{formatHora(r.recogida_hasta)}</strong>
       </p>
       {activa && (
         <p className="mt-1.5">

@@ -4,7 +4,7 @@ import imageCompression from "browser-image-compression";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowLeft, Camera, Clock } from "lucide-react";
-import { formatCOP } from "@/lib/formato";
+import { formatCOP, hora12 } from "@/lib/formato";
 import { descuento } from "@/lib/ofertas";
 import { CATEGORIAS, demo, type Categoria } from "../../../almacen";
 import { ImagenCombo, NavNegocio } from "../../../ui";
@@ -165,7 +165,7 @@ export default function NuevoCombo() {
                 {pct && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-extrabold">-{pct}%</span>}
               </p>
               <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-                <Clock className="size-4" aria-hidden /> Recoge de {f.desde} a {f.hasta} · quedan {f.cupos}
+                <Clock className="size-4" aria-hidden /> Recoge de <strong className="text-foreground">{hora12(f.desde)}</strong> a <strong className="text-foreground">{hora12(f.hasta)}</strong> · quedan {f.cupos}
               </p>
             </div>
           </div>
