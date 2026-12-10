@@ -12,31 +12,6 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "14.18"
   }
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
-  }
   public: {
     Tables: {
       calificaciones: {
@@ -90,6 +65,34 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      chequeos_disponibilidad: {
+        Row: {
+          codigo: number | null
+          creado_en: string
+          detalle: string | null
+          id: number
+          ms: number | null
+          ok: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          codigo?: number | null
+          creado_en?: string
+          detalle?: string | null
+          id?: never
+          ms?: number | null
+          ok: boolean
+        }
+        Update: {
+          codigo?: number | null
+          creado_en?: string
+          detalle?: string | null
+          id?: never
+          ms?: number | null
+          ok?: boolean
+        }
+        Relationships: []
       }
       direcciones_comprador: {
         Row: {
@@ -691,6 +694,36 @@ export type Database = {
         }
         Relationships: []
       }
+      visitas_negocio: {
+        Row: {
+          canal: string
+          creado_en: string
+          id: number
+          negocio_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          canal?: string
+          creado_en?: string
+          id?: never
+          negocio_id: string
+        }
+        Update: {
+          canal?: string
+          creado_en?: string
+          id?: never
+          negocio_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visitas_negocio_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -834,6 +867,31 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      metricas_negocios: {
+        Args: { p_desde?: string; p_hasta?: string }
+        Returns: {
+          activo: boolean
+          ahorro_compradores: number
+          calificacion_promedio: number
+          calificaciones: number
+          canceladas: number
+          confirmadas: number
+          entregadas: number
+          es_prueba: boolean
+          ingresos: number
+          negocio_id: string
+          no_recogidas: number
+          nombre: string
+          rechazadas: number
+          reservas: number
+          reservas_kit: number
+          slug: string
+          unidades_entregadas: number
+          visitas_ficha: number
+          visitas_kit: number
+          vistas_ofertas: number
+        }[]
+      }
       mis_reservas: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -923,6 +981,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      registrar_visita_negocio: {
+        Args: { p_canal?: string; p_slug: string }
+        Returns: undefined
+      }
       registrar_vista: {
         Args: { oferta_id: string; origen?: string }
         Returns: undefined
@@ -959,6 +1021,17 @@ export type Database = {
           negocio_id: string
           promedio: number
           total: number
+        }[]
+      }
+      resumen_disponibilidad: {
+        Args: { p_desde?: string }
+        Returns: {
+          chequeos: number
+          exitosos: number
+          ms_promedio: number
+          porcentaje: number
+          ultima_falla: string
+          ultimo_chequeo: string
         }[]
       }
       solicitar_reserva: {
@@ -1159,9 +1232,6 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {
       app_role: ["comprador", "negocio", "admin"],
