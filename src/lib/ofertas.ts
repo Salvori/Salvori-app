@@ -85,9 +85,13 @@ export function urlFoto(ruta: string | null | undefined): string | null {
 }
 
 /** Ordena por distancia y, a igual distancia, por la ventana que cierra antes. */
-export function ordenarCercanas<T extends { km: number; recogida_hasta: string }>(ofertas: T[]): T[] {
+export function ordenarCercanas<T extends { km: number; recogida_hasta: string; vencida?: boolean }>(ofertas: T[]): T[] {
+  // Las que ya no se pueden reservar (vitrina) van al final.
   return [...ofertas].sort(
-    (a, b) => a.km - b.km || new Date(a.recogida_hasta).getTime() - new Date(b.recogida_hasta).getTime(),
+    (a, b) =>
+      Number(Boolean(a.vencida)) - Number(Boolean(b.vencida)) ||
+      a.km - b.km ||
+      new Date(a.recogida_hasta).getTime() - new Date(b.recogida_hasta).getTime(),
   );
 }
 

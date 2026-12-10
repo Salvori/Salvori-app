@@ -16,6 +16,7 @@ import { CATEGORIA_LABEL, descuento, textoDisponibles, urlFoto } from "@/lib/ofe
 import { VentanaRecogida } from "@/components/ventana-recogida";
 import { usuarioActual } from "@/lib/sesion";
 import { clientePublico } from "@/lib/supabase/publico";
+import { instanteActual } from "@/lib/tiempo";
 import { horarioLegible, telefonoWhatsApp } from "@/lib/texto";
 import { datosOferta, jsonLd, urlSitio } from "@/lib/seo";
 import { FormularioReserva } from "./formulario-reserva";
@@ -77,7 +78,8 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   ]);
 
   const foto = urlFoto(o.foto_url);
-  const agotada = o.estado === "agotada" || o.cupos_disponibles <= 0;
+  const vencida = o.estado === "cerrada" || o.estado === "borrador" || new Date(o.recogida_hasta).getTime() <= instanteActual();
+  const agotada = !vencida && (o.estado === "agotada" || o.cupos_disponibles <= 0);
   const promedio = resumen ? Number(resumen.promedio) : null;
   const horario = horarioLegible(o.negocio.horario, " · ") || null;
 
@@ -93,7 +95,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
               contenido: o.contenido,
               imagen: foto,
               precioFinal: o.precio_final,
-              agotada,
+              agotada: agotada || vencida,
               recogidaDesde: o.recogida_desde,
               recogidaHasta: o.recogida_hasta,
               negocio: { nombre: o.negocio.nombre, slug: o.negocio.slug },
@@ -199,7 +201,18 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
       </section>
 
       <section className="mt-5 rounded-2xl bg-card p-5 shadow-card">
-        {agotada ? (
+        {vencida ? (
+          <div className="text-center" data-testid="oferta-vencida">
+            <p className="font-display font-bold text-primary">La recogida de esta oferta ya terminó.</p>
+            <p className="mt-1 text-lg text-muted-foreground">
+              {o.negocio.nombre} la publica de nuevo pronto.{" "}
+              <Link href={`/n/${o.negocio.slug}`} className="font-semibold text-primary underline underline-offset-4">
+                Mira sus ofertas de hoy
+              </Link>
+              .
+            </p>
+          </div>
+        ) : agotada ? (
           <p className="text-center font-display font-bold text-muted-foreground">Esta oferta se agotó.</p>
         ) : (
           <FormularioReserva
@@ -211,7 +224,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             conSesion={Boolean(usuario)}
           />
         )}
-        {!agotada && (
+        {!agotada && !vencida && (
           <ul className="mt-4 space-y-1.5 border-t pt-4 text-lg text-muted-foreground" aria-label="Cómo te avisamos">
             {telefonoWhatsApp(o.negocio.telefono_whatsapp) && (
               <li className="flex items-center gap-2">

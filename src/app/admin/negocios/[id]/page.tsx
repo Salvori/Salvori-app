@@ -11,6 +11,7 @@ import { SubirLogo } from "@/components/subir-logo";
 import { FormularioNegocio } from "../formulario-negocio";
 import { VincularUsuario } from "./vincular-usuario";
 import { EliminarNegocio } from "./eliminar-negocio";
+import { OfertasNegocio } from "./ofertas-negocio";
 
 export const metadata: Metadata = { title: "Editar negocio" };
 
@@ -88,6 +89,8 @@ export default async function EditarNegocio(props: PageProps<"/admin/negocios/[i
         )}
         <VincularUsuario negocioId={n.id} />
       </section>
+
+      <OfertasNegocio negocioId={n.id} />
 
       <FormularioNegocio
         negocio={{

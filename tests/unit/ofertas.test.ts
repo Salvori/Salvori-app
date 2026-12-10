@@ -37,6 +37,16 @@ describe("ofertas", () => {
     ]);
     expect(r.map((o) => o.id)).toEqual(["a", "b", "c"]);
   });
+
+  it("deja al final las que ya no se pueden reservar (vitrina), aunque estén más cerca", () => {
+    const r = ordenarCercanas([
+      { id: "vitrina-cerca", km: 0.2, recogida_hasta: "2026-11-05T20:00:00Z", vencida: true },
+      { id: "lejos", km: 3, recogida_hasta: "2026-11-06T20:00:00Z", vencida: false },
+      { id: "cerca", km: 1, recogida_hasta: "2026-11-06T20:00:00Z", vencida: false },
+      { id: "vitrina-lejos", km: 5, recogida_hasta: "2026-11-05T20:00:00Z", vencida: true },
+    ]);
+    expect(r.map((o) => o.id)).toEqual(["cerca", "lejos", "vitrina-cerca", "vitrina-lejos"]);
+  });
 });
 
 describe("mensajeAmigable", () => {

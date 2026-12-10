@@ -182,3 +182,56 @@ export async function eliminarNegocio(_p: EstadoAdmin, form: FormData): Promise<
   revalidatePath("/");
   redirect("/admin?eliminado=1");
 }
+
+const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+const esquemaReactivar = z.object({
+  ofertaId: z.uuid(),
+  negocioId: z.uuid(),
+  desde: z.string().regex(HORA, "Elige la hora «Desde»."),
+  hasta: z.string().regex(HORA, "Elige la hora «Hasta»."),
+  cupos: z.coerce.number().int().min(1, "La cantidad debe ser al menos 1.").max(999, "La cantidad máxima es 999."),
+});
+
+/** Publica de nuevo una oferta cerrada o agotada con recogida hoy (función reactivar_oferta, solo admin). */
+export async function reactivarOferta(_p: EstadoAdmin, form: FormData): Promise<EstadoAdmin> {
+  if (!(await esAdmin())) return { error: "Solo el equipo Salvori puede reactivar ofertas." };
+  const d = esquemaReactivar.safeParse({
+    ofertaId: form.get("ofertaId"),
+    negocioId: form.get("negocioId"),
+    desde: form.get("desde"),
+    hasta: form.get("hasta"),
+    cupos: form.get("cupos"),
+  });
+  if (!d.success) return { error: d.error.issues[0]?.message ?? "Datos no válidos." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("reactivar_oferta", {
+    p_oferta_id: d.data.ofertaId,
+    p_desde: d.data.desde,
+    p_hasta: d.data.hasta,
+    p_cupos: d.data.cupos,
+  });
+  if (error) return { error: error.message || "No pudimos reactivar la oferta." };
+
+  revalidatePath(`/admin/negocios/${d.data.negocioId}`);
+  revalidatePath("/");
+  return { ok: "Oferta reactivada: ya se puede reservar." };
+}
+
+/** Quita una oferta de la vitrina de la portada o la vuelve a mostrar (RLS: el admin es miembro de todo negocio). */
+export async function cambiarVitrina(form: FormData) {
+  if (!(await esAdmin())) return;
+  const d = z.object({ ofertaId: z.uuid(), negocioId: z.uuid(), mostrar: z.enum(["si", "no"]) }).safeParse({
+    ofertaId: form.get("ofertaId"),
+    negocioId: form.get("negocioId"),
+    mostrar: form.get("mostrar"),
+  });
+  if (!d.success) return;
+  const supabase = await createClient();
+  await supabase
+    .from("ofertas")
+    .update({ retirada_en: d.data.mostrar === "si" ? null : new Date().toISOString() })
+    .eq("id", d.data.ofertaId);
+  revalidatePath(`/admin/negocios/${d.data.negocioId}`);
+  revalidatePath("/");
+}

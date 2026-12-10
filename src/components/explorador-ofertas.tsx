@@ -93,6 +93,8 @@ export function ExploradorOfertas({
   // Todas las ofertas de Popayán, de la más cercana a la más lejana (sin origen, desde el centro).
   const lista = useMemo(() => ordenarCercanas(ofertas.map((o) => ({ ...o, km: distanciaKm(punto, o.negocio) }))), [ofertas, punto]);
 
+  const reservables = useMemo(() => lista.filter((o) => !o.vencida), [lista]);
+
   const abrirMapa = useCallback((enfoque: Punto | null) => setMapa({ abierto: true, enfoque }), []);
   const cerrarMapa = () => setMapa({ abierto: false, enfoque: null });
 
@@ -118,14 +120,16 @@ export function ExploradorOfertas({
                 Combos de hoy
               </h2>
               <p className="mt-1 text-primary-foreground/80">
-                {lista.length === 0
-                  ? "Por ahora no hay combos publicados. Vuelve pronto."
-                  : `${lista.length} ${lista.length === 1 ? "combo disponible" : "combos disponibles"} en Popayán${
+                {reservables.length === 0
+                  ? lista.length === 0
+                    ? "Por ahora no hay combos publicados. Vuelve pronto."
+                    : "Por ahora no hay combos para reservar. Mira lo que publican nuestros negocios y vuelve pronto."
+                  : `${reservables.length} ${reservables.length === 1 ? "combo disponible" : "combos disponibles"} en Popayán${
                       origen === "direccion" ? ", ordenados desde tu dirección" : conDistancia ? ", ordenados desde tu ubicación" : ""
                     }.`}
               </p>
             </div>
-            {lista.length > 0 && (
+            {reservables.length > 0 && (
               <button
                 type="button"
                 onClick={() => abrirMapa(null)}
@@ -151,7 +155,7 @@ export function ExploradorOfertas({
                 km={o.km}
                 prioridad={i === 0}
                 sinDistancia={!conDistancia}
-                onVerMapa={() => abrirMapa({ lat: o.negocio.lat, lng: o.negocio.lng })}
+                onVerMapa={o.vencida ? undefined : () => abrirMapa({ lat: o.negocio.lat, lng: o.negocio.lng })}
               />
             ))}
           </div>
@@ -201,7 +205,7 @@ export function ExploradorOfertas({
             </div>
             <div className="min-h-[22rem] flex-1">
               <MapaOfertas
-                ofertas={lista}
+                ofertas={reservables}
                 punto={punto}
                 enfoque={mapa.enfoque}
                 mostrarComprador={conDistancia}
