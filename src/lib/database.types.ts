@@ -760,6 +760,19 @@ export type Database = {
         Returns: undefined
       }
       cerrar_vencidas: { Args: Record<PropertyKey, never>; Returns: Json }
+      cifras_mi_negocio: {
+        Args: { p_dias?: number; p_negocio: string }
+        Returns: {
+          calificacion_promedio: number
+          calificaciones: number
+          entregadas: number
+          no_recogidas: number
+          reservas: number
+          ventas: number
+          visitas_ficha: number
+          vistas_ofertas: number
+        }[]
+      }
       contacto_negocios_comprador: {
         Args: Record<PropertyKey, never>
         Returns: {

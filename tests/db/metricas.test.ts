@@ -28,7 +28,7 @@ beforeAll(async () => {
   await b.db.query(`UPDATE public.reservas SET origen = $2 WHERE id = $1`, [r.id, `qr:${slug}`]);
   const [{ r: conf }] = await b.filas<{ r: { codigo: string } }>(dueno, `SELECT public.cambiar_estado_reserva($1, 'confirmada', '{}') AS r`, [r.id]);
   await b.filas(dueno, `SELECT public.cambiar_estado_reserva($1, 'entregada', $2)`, [r.id, JSON.stringify({ codigo: conf.codigo, metodo_pago: "efectivo" })]);
-});
+}, 60_000); // PGlite aplica todas las migraciones: tarda más con las otras suites en paralelo.
 
 describe("visitas por canal", () => {
   it("cualquiera registra una visita; un canal raro queda como directo", async () => {
@@ -74,5 +74,34 @@ describe("disponibilidad", () => {
     expect(r.ms_promedio).toBe(100);
     expect(await errorDe(b.filas(dueno, `SELECT * FROM public.resumen_disponibilidad()`))).toMatch(/Solo el equipo Salvori/);
     expect(await b.filas(dueno, `SELECT * FROM public.chequeos_disponibilidad`)).toHaveLength(0);
+  });
+});
+
+describe("cifras del propio negocio (P7)", () => {
+  it("el dueño ve las de su negocio en los últimos 7 días", async () => {
+    const [c] = await b.filas<Record<string, string | null>>(dueno, `SELECT * FROM public.cifras_mi_negocio($1)`, [neg]);
+    expect(Number(c.reservas)).toBe(1);
+    expect(Number(c.entregadas)).toBe(1);
+    expect(Number(c.no_recogidas)).toBe(0);
+    expect(Number(c.ventas)).toBe(12000);
+    expect(Number(c.visitas_ficha)).toBe(2);
+    expect(c.calificacion_promedio).toBeNull();
+  });
+
+  it("otro negocio, el comprador y anon no las ven; el admin sí", async () => {
+    const otro = await b.usuario("negocio");
+    await b.negocio(otro);
+    expect(await errorDe(b.filas(otro, `SELECT * FROM public.cifras_mi_negocio($1)`, [neg]))).toMatch(/Solo el equipo del negocio/);
+    expect(await errorDe(b.filas(comprador, `SELECT * FROM public.cifras_mi_negocio($1)`, [neg]))).toMatch(/Solo el equipo del negocio/);
+    expect(await errorDe(b.filas("anon", `SELECT * FROM public.cifras_mi_negocio($1)`, [neg]))).not.toBeNull();
+    const [c] = await b.filas<{ reservas: string }>(admin, `SELECT * FROM public.cifras_mi_negocio($1)`, [neg]);
+    expect(Number(c.reservas)).toBe(1);
+  });
+
+  it("no cuenta lo de hace más de 7 días", async () => {
+    await b.db.query(`UPDATE public.reservas SET solicitada_en = now() - interval '8 days' WHERE oferta_id IN (SELECT id FROM public.ofertas WHERE negocio_id = $1)`, [neg]);
+    const [c] = await b.filas<{ reservas: string; ventas: string }>(dueno, `SELECT * FROM public.cifras_mi_negocio($1)`, [neg]);
+    expect(Number(c.reservas)).toBe(0);
+    expect(Number(c.ventas)).toBe(0);
   });
 });
