@@ -85,6 +85,25 @@ export function urlFoto(ruta: string | null | undefined): string | null {
 }
 
 /** Ordena por distancia y, a igual distancia, por la ventana que cierra antes. */
+type ConTitulo = { titulo: string; negocio: { id: string } | null };
+
+/**
+ * Vigentes primero y después la vitrina: de las que ya pasaron la recogida (ordenadas de la más
+ * reciente a la más vieja), una por negocio y título, y ninguna que ya tenga una vigente igual.
+ */
+export function unirVitrina<T extends ConTitulo>(vigentes: T[], pasadas: T[]): (T & { vencida: boolean })[] {
+  const clave = (o: T) => `${o.negocio?.id}|${o.titulo.trim().toLowerCase()}`;
+  const activas = vigentes.filter((o) => o.negocio).map((o) => ({ ...o, vencida: false }));
+  const vistas = new Set(activas.map(clave));
+  const vitrina: (T & { vencida: boolean })[] = [];
+  for (const o of pasadas) {
+    if (!o.negocio || vistas.has(clave(o))) continue;
+    vistas.add(clave(o));
+    vitrina.push({ ...o, vencida: true });
+  }
+  return [...activas, ...vitrina];
+}
+
 export function ordenarCercanas<T extends { km: number; recogida_hasta: string; vencida?: boolean }>(ofertas: T[]): T[] {
   // Las que ya no se pueden reservar (vitrina) van al final.
   return [...ofertas].sort(

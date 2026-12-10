@@ -36,6 +36,12 @@ test.describe("vitrina y reactivar (staging)", () => {
     await tarjeta.getByRole("link", { name: "Ver la oferta" }).click();
     await expect(page.getByTestId("oferta-vencida")).toContainText("La recogida de esta oferta ya terminó");
     await expect(page.getByRole("button", { name: /^Reservar/ })).toHaveCount(0);
+
+    // También en la ficha del negocio.
+    await page.goto(`/n/${datos.titulo.replace("Combo E2E ", "")}`);
+    await expect(page.getByText(/no tiene ofertas para reservar en este momento/)).toBeVisible();
+    const enFicha = page.locator("article[data-vencida]", { hasText: datos.titulo });
+    await expect(enFicha.getByText("Recogida terminada · vuelve pronto")).toBeVisible();
   });
 
   test("el admin la reactiva para hoy y vuelve a poder reservarse", async ({ page, context, baseURL }) => {
