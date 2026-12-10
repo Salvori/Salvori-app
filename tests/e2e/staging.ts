@@ -161,3 +161,29 @@ export async function publicarEnTresPasos(pagina: Page, titulo: string) {
   await expect(pagina.getByLabel("Vista previa")).toContainText(titulo);
   await pagina.getByRole("button", { name: "Publicar oferta" }).click();
 }
+
+/**
+ * Registro con hora de lo que pasa en el canal de tiempo real y los refrescos de /mis-reservas.
+ * Se adjunta al reporte para diagnosticar si una confirmación no llega.
+ */
+export function registrarTiempoReal(page: Page) {
+  const t0 = Date.now();
+  const lineas: string[] = [];
+  const marca = (m: string) => lineas.push(`${String(Date.now() - t0).padStart(6)} ms  ${m}`);
+  page.on("websocket", (ws) => {
+    if (!ws.url().includes("realtime")) return;
+    marca("WS abre");
+    ws.on("framereceived", (f) => {
+      const s = String(f.payload);
+      if (/phx_reply|system|postgres_changes|phx_error|phx_close/.test(s)) marca(`WS ← ${s.replace(/"access_token":"[^"]*"/g, "").slice(0, 200)}`);
+    });
+    ws.on("close", () => marca("WS cerrado"));
+  });
+  page.on("request", (r) => {
+    if (r.headers()["rsc"] === "1" && r.url().includes("mis-reservas")) marca("refresco pide");
+  });
+  page.on("requestfinished", (r) => {
+    if (r.headers()["rsc"] === "1" && r.url().includes("mis-reservas")) marca("refresco llega");
+  });
+  return { marca, texto: () => lineas.join("\n") };
+}
