@@ -357,6 +357,7 @@ export type Database = {
           publicada_por: string | null
           recogida_desde: string
           recogida_hasta: string
+          retirada_en: string | null
           tamano: string | null
           tiempo_preparacion_min: number | null
           tipo: Database["public"]["Enums"]["tipo_oferta"]
@@ -383,6 +384,7 @@ export type Database = {
           publicada_por?: string | null
           recogida_desde: string
           recogida_hasta: string
+          retirada_en?: string | null
           tamano?: string | null
           tiempo_preparacion_min?: number | null
           tipo: Database["public"]["Enums"]["tipo_oferta"]
@@ -408,6 +410,7 @@ export type Database = {
           publicada_por?: string | null
           recogida_desde?: string
           recogida_hasta?: string
+          retirada_en?: string | null
           tamano?: string | null
           tiempo_preparacion_min?: number | null
           tipo?: Database["public"]["Enums"]["tipo_oferta"]
@@ -784,6 +787,7 @@ export type Database = {
           publicada_por: string | null
           recogida_desde: string
           recogida_hasta: string
+          retirada_en: string | null
           tamano: string | null
           tiempo_preparacion_min: number | null
           tipo: Database["public"]["Enums"]["tipo_oferta"]
@@ -881,6 +885,15 @@ export type Database = {
           cerradas: number
           puntaje: number
         }[]
+      }
+      reactivar_oferta: {
+        Args: {
+          p_cupos: number
+          p_desde: string
+          p_hasta: string
+          p_oferta_id: string
+        }
+        Returns: string
       }
       registrar_pago_mensualidad: {
         Args: {

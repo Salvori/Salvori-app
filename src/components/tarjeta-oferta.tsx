@@ -23,11 +23,12 @@ export function TarjetaOferta({
   /** En la portada: abre el mapa centrado en este negocio. */
   onVerMapa?: () => void;
 }) {
-  const agotada = oferta.estado === "agotada" || oferta.cupos_disponibles <= 0;
+  const vencida = oferta.vencida;
+  const agotada = !vencida && (oferta.estado === "agotada" || oferta.cupos_disponibles <= 0);
   const foto = urlFoto(oferta.foto_url);
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl bg-card shadow-card">
+    <article className="flex flex-col overflow-hidden rounded-2xl bg-card shadow-card" data-vencida={vencida || undefined}>
       <div className="relative aspect-[4/3] bg-muted">
         {foto && (
           <Image
@@ -35,9 +36,14 @@ export function TarjetaOferta({
             alt={oferta.titulo}
             fill
             sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
-            className="object-cover object-center"
+            className={`object-cover object-center ${vencida ? "grayscale-[35%]" : ""}`}
             priority={prioridad}
           />
+        )}
+        {vencida && (
+          <span className="absolute inset-x-0 bottom-0 bg-foreground/75 px-3 py-1.5 text-center text-sm font-bold text-background">
+            Recogida terminada · vuelve pronto
+          </span>
         )}
         <span className="absolute left-3 top-3 rounded-full bg-primary px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-primary-foreground shadow-card">
           {etiquetaFormato(oferta.formato, oferta.lleva, oferta.paga)}
@@ -78,7 +84,7 @@ export function TarjetaOferta({
           <span className="text-sm text-muted-foreground line-through">{formatCOP(oferta.precio_habitual)}</span>
         </div>
         <p className="mt-1 text-sm font-semibold text-mandarina-texto">
-          {agotada ? "Agotada" : textoDisponibles(oferta.cupos_disponibles, oferta.formato)}
+          {vencida ? "Por ahora no se puede reservar" : agotada ? "Agotada" : textoDisponibles(oferta.cupos_disponibles, oferta.formato)}
         </p>
         <div className="mt-2 flex min-h-5 flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
           {!sinDistancia && (
@@ -94,7 +100,14 @@ export function TarjetaOferta({
             </span>
           </span>
         </div>
-        {agotada ? (
+        {vencida ? (
+          <Link
+            href={`/oferta/${oferta.id}`}
+            className="mt-5 rounded-full bg-muted py-3 text-center font-display font-bold text-muted-foreground transition-colors hover:bg-secondary"
+          >
+            Ver la oferta
+          </Link>
+        ) : agotada ? (
           <span className="mt-5 rounded-full bg-muted py-3 text-center font-display font-bold text-muted-foreground">
             Agotada
           </span>

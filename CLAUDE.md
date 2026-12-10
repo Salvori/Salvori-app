@@ -72,7 +72,7 @@ Roles en la tabla `user_roles` (enum `app_role`), verificados con `has_role(auth
 Las transiciones se validan en la base de datos según el rol. El comprador ve el estado en tiempo real.
 
 ## Pantallas
-- `/`: ofertas activas por cercanía (lista y mapa). Ubicación del navegador o elegida a mano; si no hay, el centro de Popayán. Filtros por categoría, franja (mañana, almuerzo, tarde, noche), carril y radio. Tarjeta: foto, título, negocio, precio final, precio habitual tachado, % de descuento, «quedan N», ventana, distancia y calificación del negocio.
+- `/`: ofertas activas por cercanía (lista y mapa). Ubicación del navegador o elegida a mano; si no hay, el centro de Popayán. Filtros por categoría, franja (mañana, almuerzo, tarde, noche), carril y radio. Tarjeta: foto, título, negocio, precio final, precio habitual tachado, % de descuento, «quedan N», ventana, distancia y calificación del negocio. Debajo, la vitrina: las ofertas cuya recogida ya pasó siguen a la vista sin poder reservarse (la más reciente de cada negocio y título), salvo las retiradas (`retirada_en`: «Cerrar oferta» del negocio o «Quitar de la portada» del admin). El admin las reactiva desde la ficha del negocio (`reactivar_oferta`).
 - `/oferta/[id]`: ficha completa (contenido exacto, foto, precios, cupos, ventana, tiempo de preparación o «elaborado hoy a las 7:00», dirección, horario y calificaciones). Botón Reservar con cantidad y observaciones.
 - `/mis-reservas`: estado de cada reserva, código grande cuando está confirmada, cancelar si sigue solicitada y calificar si fue entregada.
 - `/perfil`: **ahorro acumulado en $** en grande y número de compras.

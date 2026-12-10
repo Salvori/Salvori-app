@@ -71,7 +71,7 @@ async function Ficha({ params }: { params: Promise<{ slug: string }> }) {
   ]);
   const cal = resumen?.[0] ? { promedio: Number(resumen[0].promedio), total: resumen[0].total } : null;
   const negocio = { id: n.id, nombre: n.nombre, slug: n.slug, lat: n.lat, lng: n.lng, logo_url: n.logo_url };
-  const ofertas: OfertaTarjeta[] = (filas ?? []).map((o) => ({ ...o, negocio, calificacion: cal }));
+  const ofertas: OfertaTarjeta[] = (filas ?? []).map((o) => ({ ...o, vencida: false, negocio, calificacion: cal }));
   const portada = urlFoto(n.foto_portada);
   const horario = horarioLegible(n.horario);
 

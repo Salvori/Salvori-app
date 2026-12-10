@@ -83,7 +83,7 @@ export async function cerrarOferta(form: FormData) {
   const id = z.uuid().safeParse(form.get("ofertaId"));
   if (!id.success) return;
   const supabase = await createClient();
-  await supabase.from("ofertas").update({ estado: "cerrada" }).eq("id", id.data);
+  await supabase.from("ofertas").update({ estado: "cerrada", retirada_en: new Date().toISOString() }).eq("id", id.data);
   revalidatePath("/negocio/ofertas");
 }
 
