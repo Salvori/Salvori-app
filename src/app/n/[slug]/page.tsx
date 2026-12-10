@@ -9,7 +9,7 @@ import { LogoNegocio } from "@/components/logo-negocio";
 import { MapaNegocioDinamico } from "@/components/mapa-negocio-dinamico";
 import { TarjetaOferta } from "@/components/tarjeta-oferta";
 import type { OfertaTarjeta } from "@/lib/catalogo";
-import { CATEGORIA_LABEL, faltanCoordenadas, urlFoto } from "@/lib/ofertas";
+import { CATEGORIA_LABEL, faltanCoordenadas, unirVitrina, urlFoto } from "@/lib/ofertas";
 import { clientePublico } from "@/lib/supabase/publico";
 import { horarioLegible } from "@/lib/texto";
 import { datosNegocio, jsonLd, urlSitio } from "@/lib/seo";
@@ -59,19 +59,20 @@ async function Ficha({ params }: { params: Promise<{ slug: string }> }) {
     .maybeSingle();
   if (!n) notFound();
 
-  const [{ data: filas }, { data: resumen }] = await Promise.all([
-    db
-      .from("ofertas")
-      .select("id, titulo, categoria, formato, tamano, lleva, paga, foto_url, precio_habitual, precio_final, cupos_disponibles, recogida_desde, recogida_hasta, estado")
-      .eq("negocio_id", n.id)
-      .in("estado", ["activa", "agotada"])
-      .gte("recogida_hasta", new Date().toISOString())
-      .order("recogida_hasta"),
+  const campos =
+    "id, titulo, categoria, formato, tamano, lleva, paga, foto_url, precio_habitual, precio_final, cupos_disponibles, recogida_desde, recogida_hasta, estado";
+  const ahora = new Date().toISOString();
+  const [{ data: filas }, { data: pasadas }, { data: resumen }] = await Promise.all([
+    db.from("ofertas").select(campos).eq("negocio_id", n.id).in("estado", ["activa", "agotada"]).gte("recogida_hasta", ahora).order("recogida_hasta"),
+    // Vitrina: las que ya pasaron la recogida (sin poder reservarse), la más reciente de cada título.
+    db.from("ofertas").select(campos).eq("negocio_id", n.id).lt("recogida_hasta", ahora).order("recogida_hasta", { ascending: false }).limit(60),
     db.rpc("resumen_calificaciones", { negocio_ids: [n.id] }),
   ]);
   const cal = resumen?.[0] ? { promedio: Number(resumen[0].promedio), total: resumen[0].total } : null;
   const negocio = { id: n.id, nombre: n.nombre, slug: n.slug, lat: n.lat, lng: n.lng, logo_url: n.logo_url };
-  const ofertas: OfertaTarjeta[] = (filas ?? []).map((o) => ({ ...o, vencida: false, negocio, calificacion: cal }));
+  const conNegocio = (lista: typeof filas) => (lista ?? []).map((o) => ({ ...o, negocio }));
+  const ofertas: OfertaTarjeta[] = unirVitrina(conNegocio(filas), conNegocio(pasadas)).map((o) => ({ ...o, calificacion: cal }));
+  const hayReservables = ofertas.some((o) => !o.vencida);
   const portada = urlFoto(n.foto_portada);
   const horario = horarioLegible(n.horario);
 
@@ -154,11 +155,12 @@ async function Ficha({ params }: { params: Promise<{ slug: string }> }) {
         <h2 id="titulo-ofertas-negocio" className="font-display text-xl font-extrabold text-primary">
           Ofertas de hoy
         </h2>
-        {ofertas.length === 0 ? (
+        {!hayReservables && (
           <p className="mt-3 rounded-2xl bg-card p-6 text-center text-muted-foreground shadow-card">
-            {n.nombre} no tiene ofertas activas en este momento. Vuelve más tarde.
+            {n.nombre} no tiene ofertas para reservar en este momento. {ofertas.length > 0 ? "Mira lo que suele publicar y vuelve pronto." : "Vuelve más tarde."}
           </p>
-        ) : (
+        )}
+        {ofertas.length > 0 && (
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             {ofertas.map((o, i) => (
               <TarjetaOferta key={o.id} oferta={o} km={0} prioridad={i === 0 && !portada} sinDistancia />

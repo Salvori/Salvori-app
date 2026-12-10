@@ -7,6 +7,7 @@ import {
   formatDistancia,
   ordenarCercanas,
   textoVentana,
+  unirVitrina,
 } from "@/lib/ofertas";
 
 describe("ofertas", () => {
@@ -46,6 +47,25 @@ describe("ofertas", () => {
       { id: "vitrina-lejos", km: 5, recogida_hasta: "2026-11-05T20:00:00Z", vencida: true },
     ]);
     expect(r.map((o) => o.id)).toEqual(["cerca", "lejos", "vitrina-cerca", "vitrina-lejos"]);
+  });
+
+  it("arma la vitrina: una por negocio y título, sin repetir las vigentes", () => {
+    const n1 = { id: "n1" };
+    const n2 = { id: "n2" };
+    const r = unirVitrina(
+      [{ id: "hoy", titulo: "Combo pan", negocio: n1 }],
+      [
+        { id: "ayer-pan", titulo: "combo pan ", negocio: n1 }, // ya está vigente
+        { id: "ayer-cafe", titulo: "Café", negocio: n1 },
+        { id: "antier-cafe", titulo: "Café", negocio: n1 }, // repetida más vieja
+        { id: "otro-cafe", titulo: "Café", negocio: n2 }, // mismo título, otro negocio
+      ],
+    );
+    expect(r.map((o) => [o.id, o.vencida])).toEqual([
+      ["hoy", false],
+      ["ayer-cafe", true],
+      ["otro-cafe", true],
+    ]);
   });
 });
 
