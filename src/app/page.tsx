@@ -1,3 +1,4 @@
+import { AvisoCuentaEliminada } from "@/components/aviso-cuenta-eliminada";
 import { Suspense } from "react";
 import { MapPin } from "lucide-react";
 import { Cabecera } from "@/components/cabecera";
@@ -99,6 +100,7 @@ export default function Portada() {
       {/* Datos estructurados (Organization, WebSite, FAQPage) para buscadores y motores generativos. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(datosPortada(urlSitio(), PREGUNTAS)) }} />
       <Cabecera />
+      <AvisoCuentaEliminada />
       <main className="flex-1">
         <section className="mx-auto grid max-w-5xl gap-12 px-5 pb-16 pt-4 md:grid-cols-[1.1fr_1fr] md:items-center">
           <div>

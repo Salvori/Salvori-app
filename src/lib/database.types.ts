@@ -45,7 +45,7 @@ export type Database = {
           atencion: number
           calidad: number
           comentario: string
-          comprador_id: string
+          comprador_id: string | null
           creado_en: string
           id: string
           negocio_id: string
@@ -57,7 +57,7 @@ export type Database = {
           atencion: number
           calidad: number
           comentario?: string
-          comprador_id?: string
+          comprador_id?: string | null
           creado_en?: string
           id?: string
           negocio_id: string
@@ -68,7 +68,7 @@ export type Database = {
           atencion?: number
           calidad?: number
           comentario?: string
-          comprador_id?: string
+          comprador_id?: string | null
           creado_en?: string
           id?: string
           negocio_id?: string
@@ -158,6 +158,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      intentos_entrada: {
+        Row: {
+          clave: string
+          creado_en: string
+          id: number
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          clave: string
+          creado_en?: string
+          id?: never
+          tipo: string
+        }
+        Update: {
+          clave?: string
+          creado_en?: string
+          id?: never
+          tipo?: string
+        }
+        Relationships: []
       }
       interesados: {
         Row: {
@@ -547,7 +569,7 @@ export type Database = {
           cancelada_en: string | null
           cantidad: number
           codigo: string | null
-          comprador_id: string
+          comprador_id: string | null
           confirmada_en: string | null
           entregada_en: string | null
           estado: Database["public"]["Enums"]["estado_reserva"]
@@ -573,7 +595,7 @@ export type Database = {
           cancelada_en?: string | null
           cantidad: number
           codigo?: string | null
-          comprador_id: string
+          comprador_id?: string | null
           confirmada_en?: string | null
           entregada_en?: string | null
           estado?: Database["public"]["Enums"]["estado_reserva"]
@@ -598,7 +620,7 @@ export type Database = {
           cancelada_en?: string | null
           cantidad?: number
           codigo?: string | null
-          comprador_id?: string
+          comprador_id?: string | null
           confirmada_en?: string | null
           entregada_en?: string | null
           estado?: Database["public"]["Enums"]["estado_reserva"]
@@ -830,6 +852,25 @@ export type Database = {
           total: number
         }[]
       }
+      intento_entrada: {
+        Args: {
+          p_bloqueo_seg?: number
+          p_clave: string
+          p_max: number
+          p_registrar?: boolean
+          p_tipo: string
+          p_ventana_seg: number
+        }
+        Returns: {
+          espera_seg: number
+          intentos: number
+          permitido: boolean
+        }[]
+      }
+      limpiar_intentos_entrada: {
+        Args: { p_clave: string; p_tipo: string }
+        Returns: undefined
+      }
       marcar_suscripciones_vencidas: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -972,7 +1013,7 @@ export type Database = {
           cancelada_en: string | null
           cantidad: number
           codigo: string | null
-          comprador_id: string
+          comprador_id: string | null
           confirmada_en: string | null
           entregada_en: string | null
           estado: Database["public"]["Enums"]["estado_reserva"]
@@ -1000,6 +1041,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      verificar_baja_cuenta: { Args: { p_uid: string }; Returns: string }
     }
     Enums: {
       app_role: "comprador" | "negocio" | "admin"

@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { intentoEntrada, ipCliente, mensajeEspera } from "@/lib/limite-entrada";
 import { origenActual, rutaSegura } from "@/lib/sesion";
 
 const VERSION_AUTORIZACION = "2026-11-04";
@@ -23,6 +24,15 @@ export async function enviarEnlace(_previo: EstadoEntrar, form: FormData): Promi
   });
   if (!datos.success) {
     return { ok: false, mensaje: datos.error.issues[0]?.message ?? "Revisa los datos." };
+  }
+
+  // Límite propio (además del de Supabase Auth): 10 envíos por IP por hora y 3 por correo cada 15 min.
+  for (const [tipo, dato] of [
+    ["enlace_ip", await ipCliente()],
+    ["enlace_correo", datos.data.email],
+  ] as const) {
+    const limite = await intentoEntrada(tipo, dato);
+    if (!limite.permitido) return { ok: false, mensaje: mensajeEspera(limite.esperaMin) };
   }
 
   const fecha = new Date().toISOString();

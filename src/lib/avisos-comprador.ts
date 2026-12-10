@@ -23,7 +23,8 @@ export async function avisarComprador(reservaId: string, estado: "confirmada" | 
       .eq("id", reservaId)
       .maybeSingle();
     const incumplida = estado === "incumplida";
-    if (!r || !r.oferta?.negocio) return;
+    // Sin comprador_id: el comprador eliminó su cuenta (reserva anonimizada).
+    if (!r || !r.oferta?.negocio || !r.comprador_id) return;
     if (incumplida ? r.estado !== "cancelada" || !r.incumplida_por : r.estado !== estado) return;
 
     const { data: usuario } = await db.auth.admin.getUserById(r.comprador_id);

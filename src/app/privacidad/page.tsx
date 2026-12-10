@@ -73,6 +73,11 @@ export default function Privacidad() {
               Escríbenos al correo de contacto de Salvori (se publicará aquí antes del lanzamiento). Respondemos dentro de
               los plazos de ley.
             </p>
+            <p className="mt-2">
+              También puedes eliminar tu cuenta tú mismo desde <strong>Mi perfil → Eliminar mi cuenta</strong>. Borramos tu
+              correo, nombre, dirección y avisos; tus reservas pasadas quedan en las cifras de los negocios sin ningún dato
+              que te identifique.
+            </p>
           </section>
           <p className="text-sm text-muted-foreground">Versión 2026-11-24.</p>
         </div>
