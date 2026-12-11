@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { intentoEntrada, ipCliente, limpiarFallosClave, mensajeEspera } from "@/lib/limite-entrada";
+import { LIMITES } from "@/lib/limites";
 import { rutaSegura } from "@/lib/sesion";
 
 // Entrada con contraseña SOLO para demos y pruebas (usuarios de staging).
@@ -24,9 +26,22 @@ export async function entrarConContrasena(_p: EstadoContrasena, form: FormData):
   });
   if (!datos.success) return { error: datos.error.issues[0]?.message ?? "Revisa los datos." };
 
+  // Límite propio: 20 intentos por IP cada 15 min, y 5 fallos con el mismo correo lo bloquean 15 min.
+  const porIp = await intentoEntrada("clave_ip", await ipCliente());
+  if (!porIp.permitido) return { error: mensajeEspera(porIp.esperaMin) };
+  const porCorreo = await intentoEntrada("clave_correo", datos.data.email, false);
+  if (!porCorreo.permitido) return { error: mensajeEspera(porCorreo.esperaMin) };
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email: datos.data.email, password: datos.data.password });
-  if (error) return { error: "Correo o contraseña incorrectos." };
+  if (error) {
+    const fallo = await intentoEntrada("clave_correo", datos.data.email);
+    // Al 5.º fallo ya avisa del bloqueo (mismo mensaje exista o no el correo).
+    if (!fallo.permitido) return { error: mensajeEspera(fallo.esperaMin) };
+    if (fallo.intentos >= LIMITES.clave_correo.max) return { error: mensajeEspera(LIMITES.clave_correo.bloqueoSeg! / 60) };
+    return { error: "Correo o contraseña incorrectos." };
+  }
+  await limpiarFallosClave(datos.data.email);
   const siguiente = rutaSegura(datos.data.siguiente);
   // Igual que el enlace: negocio y admin van a su panel si iban al inicio.
   if (siguiente === "/") {

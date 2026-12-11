@@ -13,6 +13,7 @@ import { formatCOP } from "@/lib/formato";
 import { rutaSegura, usuarioActual } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { borrarDireccion } from "./acciones";
+import { EliminarCuenta } from "./eliminar-cuenta";
 import { FormularioDireccion } from "./formulario-direccion";
 import { FormularioNombre } from "./formulario-nombre";
 
@@ -140,6 +141,8 @@ async function Perfil({ searchParams }: { searchParams: Promise<{ primera?: stri
         </button>
         <p className="mt-2 text-center text-xs text-muted-foreground">Entraste como {usuario.email}</p>
       </form>
+
+      <EliminarCuenta />
     </>
   );
 }

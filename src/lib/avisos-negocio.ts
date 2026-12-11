@@ -48,7 +48,7 @@ export async function avisarNegocio(reservaId: string, tipo: "nueva" | "cancelad
     if (!r || !negocio) return;
     if (r.estado !== (tipo === "nueva" ? "solicitada" : "cancelada")) return;
 
-    const [{ data: comprador }, para] = await Promise.all([db.auth.admin.getUserById(r.comprador_id), correosMiembros(db, negocio.id)]);
+    const [{ data: comprador }, para] = await Promise.all([r.comprador_id ? db.auth.admin.getUserById(r.comprador_id) : { data: null }, correosMiembros(db, negocio.id)]);
     const nombre = nombreVisible(comprador?.user?.user_metadata);
     const sitio = (process.env.NEXT_PUBLIC_SITE_URL || origen).replace(/\/+$/, "");
     const datos = {
