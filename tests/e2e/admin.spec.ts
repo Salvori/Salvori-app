@@ -103,6 +103,10 @@ test.describe("admin: crea un negocio, vincula su usuario, publica por él y ges
     await page.goto("/admin/reservas");
     await expect(page.locator('li[data-estado="confirmada"]', { hasText: titulo })).toBeVisible();
 
+    // --- Cifras por negocio (cierre de la cotización) ---
+    await page.getByRole("link", { name: "Cifras" }).click();
+    await expect(page.getByRole("heading", { name: "Por negocio" })).toBeVisible();
+
     // --- Quitar al usuario ---
     await page.goto(`/admin/negocios/${negocioId}`);
     await page.getByRole("listitem").filter({ hasText: USUARIOS.negocio.email }).getByRole("button", { name: "Quitar" }).click();

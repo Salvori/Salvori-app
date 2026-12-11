@@ -79,6 +79,11 @@ test.describe("demo: negocio publica, comprador reserva, negocio confirma y entr
     // El negocio deja abierta su bandeja.
     await negocio.goto(`/negocio?n=${slug}`);
     await expect(negocio.getByText("Aún no hay reservas hoy")).toBeVisible();
+    // P7: cifras de los últimos 7 días, plegadas debajo de las de hoy.
+    const semana = negocio.getByTestId("cifras-semana");
+    await semana.getByText("Últimos 7 días").click();
+    await expect(semana.getByText("ventas cobradas")).toBeVisible();
+    await expect(semana.getByText("no recogidas")).toBeVisible();
 
     // --- Comprador reserva ---
     const ctxComprador = await browser.newContext({ ...test.info().project.use, baseURL });

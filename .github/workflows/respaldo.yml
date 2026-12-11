@@ -1,0 +1,58 @@
+name: Respaldo de la base de datos
+
+# Respaldo semanal (domingo 3 am de Colombia) y a demanda. El plan Free de Supabase no guarda
+# respaldos descargables, así que este flujo los genera con la CLI de Supabase.
+# El repositorio es público: el archivo se cifra con AES-256 (gpg) antes de subirlo como
+# artefacto, y solo se abre con la clave RESPALDO_CLAVE. Detalle y restauración: docs/OPERACION.md.
+
+on:
+  schedule:
+    - cron: "0 8 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldo
+  cancel-in-progress: false
+
+jobs:
+  respaldo:
+    name: Respaldo cifrado
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_URL: ${{ secrets.RESPALDO_DB_URL }}
+      CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+    steps:
+      - name: Verificar secretos
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$CLAVE" ]; then
+            echo "::error::Faltan los secretos RESPALDO_DB_URL y RESPALDO_CLAVE (ver docs/OPERACION.md)."
+            exit 1
+          fi
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Volcar roles, esquema y datos
+        run: |
+          mkdir respaldo
+          supabase db dump --db-url "$DB_URL" -f respaldo/roles.sql --role-only
+          supabase db dump --db-url "$DB_URL" -f respaldo/esquema.sql
+          supabase db dump --db-url "$DB_URL" -f respaldo/datos.sql --use-copy --data-only
+          ls -la respaldo
+      - name: Comprimir y cifrar
+        run: |
+          nombre="salvori-respaldo-$(date -u +%Y-%m-%d)"
+          tar -czf "$nombre.tar.gz" respaldo
+          printf '%s' "$CLAVE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 -o "$nombre.tar.gz.gpg" "$nombre.tar.gz"
+          rm -rf respaldo "$nombre.tar.gz"
+          echo "NOMBRE=$nombre" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NOMBRE }}
+          path: ${{ env.NOMBRE }}.tar.gz.gpg
+          retention-days: 90
+          if-no-files-found: error

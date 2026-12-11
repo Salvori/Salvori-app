@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { NegocioPanel } from "@/lib/roles";
 import { CifrasHoy } from "./cifras-hoy";
+import { CifrasSemana } from "./cifras-semana";
 
 const PESTANAS = [
   { ruta: "/negocio/publicar", texto: "Publicar" },
@@ -55,6 +56,9 @@ export function NavegacionNegocio({
       )}
       <Suspense fallback={<div className="mt-3 h-[4.75rem] animate-pulse rounded-2xl bg-muted" />}>
         <CifrasHoy negocioId={negocio.id} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <CifrasSemana negocioId={negocio.id} />
       </Suspense>
       <nav className="mt-4 grid grid-cols-4 gap-1 rounded-full bg-secondary p-1" aria-label="Panel del negocio">
         {PESTANAS.map((p) => (

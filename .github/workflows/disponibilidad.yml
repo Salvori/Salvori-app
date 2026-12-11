@@ -1,0 +1,46 @@
+name: Disponibilidad
+
+# Chequeo de salud de salvori.co cada 15 minutos (indicador «% uptime» de la cotización).
+# Guarda cada resultado en la tabla chequeos_disponibilidad; el resumen sale en /admin/cifras.
+# GitHub puede retrasar los cron unos minutos en horas de alta demanda: el porcentaje se calcula
+# sobre los chequeos que sí corrieron.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: disponibilidad
+  cancel-in-progress: false
+
+jobs:
+  chequeo:
+    name: Chequear /api/salud
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      SITIO: ${{ vars.SITIO_URL || 'https://salvori.co' }}
+      SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      SERVICE_ROLE: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - name: Consultar y guardar el resultado
+        run: |
+          set -u
+          salida=$(curl -s -o cuerpo.json -w "%{http_code} %{time_total}" --max-time 20 "$SITIO/api/salud" || echo "000 20")
+          codigo=${salida%% *}
+          segundos=${salida##* }
+          ms=$(awk "BEGIN { printf \"%d\", $segundos * 1000 }")
+          if [ "$codigo" = "200" ]; then ok=true; detalle=""; else ok=false; detalle="Respuesta $codigo"; fi
+          echo "Resultado: $codigo en $ms ms"
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SERVICE_ROLE" ]; then
+            echo "::error::Faltan los secretos STAGING_SUPABASE_URL y STAGING_SUPABASE_SERVICE_ROLE_KEY."
+            exit 1
+          fi
+          curl -sf -X POST "$SUPABASE_URL/rest/v1/chequeos_disponibilidad" \
+            -H "apikey: $SERVICE_ROLE" -H "Authorization: Bearer $SERVICE_ROLE" \
+            -H "Content-Type: application/json" -H "Prefer: return=minimal" \
+            -d "{\"ok\": $ok, \"codigo\": $codigo, \"ms\": $ms, \"detalle\": \"$detalle\"}"
+          [ "$ok" = "true" ] || { echo "::warning::salvori.co respondió $codigo"; }
