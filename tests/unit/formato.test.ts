@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCOP, formatHora, hora12, horaInput } from "@/lib/formato";
+import { formatCOP, formatFecha, formatHora, hora12, horaInput } from "@/lib/formato";
 
 describe("formatCOP", () => {
   it("muestra pesos sin decimales y con punto de miles", () => {
@@ -31,5 +31,12 @@ describe("horarioLegible", () => {
     expect(horarioLegible({ "Todos los días": "10:00-19:00" })).toBe("Todos los días: 10 am – 7 pm");
     expect(horarioLegible({ "lun-sab": "07:30 - 12:00", dom: "08:00-13:00" }, " · ")).toBe("lun-sab: 7:30 am – 12 pm · dom: 8 am – 1 pm");
     expect(horarioLegible(null)).toBe("");
+  });
+});
+
+describe("formatFecha", () => {
+  it("da el día y el mes cortos en hora de Colombia", () => {
+    // 02:00 UTC del 13 dic = 9 pm del 12 dic en Bogotá.
+    expect(formatFecha("2026-12-13T02:00:00Z")).toBe("12 dic");
   });
 });

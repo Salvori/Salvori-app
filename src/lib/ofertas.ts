@@ -137,3 +137,35 @@ export function faltanCoordenadas(p: { lat: number | null; lng: number | null })
   if (p.lat === 0 && p.lng === 0) return true;
   return Math.abs(p.lat - CENTRO_POPAYAN.lat) < 1e-6 && Math.abs(p.lng - CENTRO_POPAYAN.lng) < 1e-6;
 }
+
+/**
+ * Lista del admin sin repetidos: una entrada por combo. Las reactivaciones de una oferta
+ * (mismo `oferta_origen_id`) y las publicaciones con el mismo título en el negocio cuentan
+ * como un solo combo; se muestra la más reciente. `filas` llega de la más nueva a la más vieja.
+ */
+export function agruparOfertasAdmin<T extends { id: string; titulo: string; oferta_origen_id: string | null }>(
+  filas: T[],
+  reactivacionesPorOrigen: Record<string, number> = {},
+): { oferta: T; reactivaciones: number }[] {
+  const porRaiz = new Map<string, number>(); // raíz → índice en `grupos`
+  const porTitulo = new Map<string, number>();
+  const grupos: { oferta: T; raices: Set<string> }[] = [];
+  for (const f of filas) {
+    const raiz = f.oferta_origen_id ?? f.id;
+    const titulo = f.titulo.trim().toLowerCase();
+    const i = porRaiz.get(raiz) ?? porTitulo.get(titulo);
+    if (i === undefined) {
+      grupos.push({ oferta: f, raices: new Set([raiz]) });
+      porRaiz.set(raiz, grupos.length - 1);
+      porTitulo.set(titulo, grupos.length - 1);
+    } else {
+      grupos[i].raices.add(raiz);
+      porRaiz.set(raiz, i);
+      if (!porTitulo.has(titulo)) porTitulo.set(titulo, i);
+    }
+  }
+  return grupos.map((g) => ({
+    oferta: g.oferta,
+    reactivaciones: [...g.raices].reduce((n, r) => n + (reactivacionesPorOrigen[r] ?? 0), 0),
+  }));
+}

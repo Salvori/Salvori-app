@@ -1,24 +1,35 @@
 import Image from "next/image";
 import { VentanaRecogida } from "@/components/ventana-recogida";
 import { formatCOP, horaInput } from "@/lib/formato";
-import { urlFoto } from "@/lib/ofertas";
+import { agruparOfertasAdmin, urlFoto } from "@/lib/ofertas";
 import { createClient } from "@/lib/supabase/server";
 import { instanteActual } from "@/lib/tiempo";
 import { cambiarVitrina } from "../../acciones";
+import { EditarOferta } from "./editar-oferta";
 import { ReactivarOferta } from "./reactivar-oferta";
 
-/** Ofertas del negocio para el admin: reactivar las que ya cerraron y decidir si siguen en la vitrina. */
+/**
+ * Ofertas del negocio para el admin: una fila por combo (las reactivaciones no se repiten),
+ * con su conteo de reactivaciones, edición, reactivar y vitrina.
+ */
 export async function OfertasNegocio({ negocioId }: { negocioId: string }) {
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("ofertas")
-    .select("id, titulo, foto_url, precio_final, precio_habitual, cupos_total, cupos_disponibles, recogida_desde, recogida_hasta, estado, retirada_en")
-    .eq("negocio_id", negocioId)
-    .neq("estado", "borrador")
-    .order("creado_en", { ascending: false })
-    .limit(20);
+  const [{ data }, { data: historial }] = await Promise.all([
+    supabase
+      .from("ofertas")
+      .select(
+        "id, titulo, contenido, foto_url, precio_final, precio_habitual, cupos_total, cupos_disponibles, recogida_desde, recogida_hasta, estado, retirada_en, oferta_origen_id",
+      )
+      .eq("negocio_id", negocioId)
+      .neq("estado", "borrador")
+      .order("creado_en", { ascending: false })
+      .limit(200),
+    supabase.from("oferta_reactivaciones").select("oferta_origen_id").eq("negocio_id", negocioId).limit(5000),
+  ]);
+  const conteo: Record<string, number> = {};
+  for (const r of historial ?? []) conteo[r.oferta_origen_id] = (conteo[r.oferta_origen_id] ?? 0) + 1;
   const ahora = instanteActual();
-  const ofertas = data ?? [];
+  const ofertas = agruparOfertasAdmin(data ?? [], conteo).slice(0, 30);
 
   return (
     <section className="mb-8 rounded-2xl bg-card p-5 shadow-card" aria-labelledby="titulo-ofertas-negocio">
@@ -26,13 +37,13 @@ export async function OfertasNegocio({ negocioId }: { negocioId: string }) {
         Ofertas
       </h3>
       <p className="mt-1 text-sm text-muted-foreground">
-        Las que ya pasaron la recogida siguen en la portada sin poder reservarse. Reactívalas para publicarlas hoy, o quítalas de la portada.
+        Las que ya pasaron la recogida siguen en la portada sin poder reservarse. Reactívalas para publicarlas hoy, edítalas o quítalas de la portada. Cada combo sale una sola vez, aunque se haya reactivado varias.
       </p>
       {ofertas.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">Este negocio todavía no ha publicado ofertas.</p>
       ) : (
         <ul className="mt-3 divide-y">
-          {ofertas.map((o) => {
+          {ofertas.map(({ oferta: o, reactivaciones }) => {
             const abierta = new Date(o.recogida_hasta).getTime() > ahora;
             const reservable = o.estado === "activa" && abierta && o.cupos_disponibles > 0;
             const enVitrina = !o.retirada_en;
@@ -58,6 +69,24 @@ export async function OfertasNegocio({ negocioId }: { negocioId: string }) {
                     <span className="font-semibold text-foreground">{estado}</span> · {o.cupos_disponibles}/{o.cupos_total} ·{" "}
                     <VentanaRecogida desde={o.recogida_desde} hasta={o.recogida_hasta} />
                   </p>
+                  {reactivaciones > 0 && (
+                    <p className="text-xs text-muted-foreground" data-reactivaciones={reactivaciones}>
+                      Reactivada {reactivaciones} {reactivaciones === 1 ? "vez" : "veces"}
+                    </p>
+                  )}
+                  {foto && (
+                    <EditarOferta
+                      datos={{
+                        ofertaId: o.id,
+                        negocioId,
+                        titulo: o.titulo,
+                        contenido: o.contenido,
+                        foto: { ruta: o.foto_url, vista: foto },
+                        precioHabitual: o.precio_habitual,
+                        precioFinal: o.precio_final,
+                      }}
+                    />
+                  )}
                   {!reservable && (
                     <div className="flex flex-wrap items-start gap-x-4">
                       <ReactivarOferta
