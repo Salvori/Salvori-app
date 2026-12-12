@@ -1,6 +1,7 @@
 // @vitest-environment node
 // Historial de reactivaciones y edición por el admin
 // (migración 20261212000000_reactivaciones_y_edicion_admin.sql) en PGlite local.
+import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { crearBaseLocal, errorDe, type BaseLocal } from "./pglite";
 
@@ -90,5 +91,43 @@ describe("reactivaciones y edición del admin (PGlite local)", { timeout: 60_000
     const nueva = await reactivar(id);
     const { rows: copia } = await b.db.query(`SELECT titulo, precio_final FROM public.ofertas WHERE id = $1`, [nueva]);
     expect(copia[0]).toEqual({ titulo: "Combo nuevo", precio_final: 8000 });
+  });
+});
+
+describe("reconstrucción de reactivaciones anteriores (PGlite local)", { timeout: 60_000 }, () => {
+  it("enlaza las copias que un admin creó al retirar la original, aunque no haya sesión", async () => {
+    const base = await crearBaseLocal();
+    const [jefe, equipo] = await Promise.all([base.usuario("negocio"), base.usuario("admin")]);
+    const n = await base.negocio(jefe);
+    const insertar = (titulo: string, autor: string, creado: string, retirada: string | null) =>
+      base.db.query<{ id: string }>(
+        `INSERT INTO public.ofertas (negocio_id, tipo, titulo, contenido, categoria, foto_url, precio_habitual, precio_final,
+           cupos_total, cupos_disponibles, recogida_desde, recogida_hasta, estado, publicada_por, creado_en, retirada_en)
+         VALUES ($1, 'comercial', $2, 'Pan', 'otro', 'x/a.jpg', 10000, 6000, 3, 3, now() - interval '3 hours',
+           now() - interval '2 hours', 'cerrada', $3, $4::timestamptz, $5::timestamptz) RETURNING id`,
+        [n, titulo, autor, creado, retirada],
+      );
+    const a = (await insertar("Combo A", jefe, "2026-12-01T10:00:00Z", "2026-12-02T10:00:00Z")).rows[0].id;
+    const b2 = (await insertar("combo a ", equipo, "2026-12-02T10:00:00.2Z", "2026-12-03T10:00:00Z")).rows[0].id;
+    const c = (await insertar("Combo A", equipo, "2026-12-03T10:00:01Z", null)).rows[0].id;
+    // Publicada a mano por el negocio el mismo día: no es una reactivación.
+    await insertar("Combo A", jefe, "2026-12-04T10:00:00Z", null);
+
+    const sql = readFileSync("supabase/migrations/20261212010000_reconstruir_reactivaciones.sql", "utf8");
+    await base.db.exec(sql);
+    await base.db.exec(sql); // segunda vez: no duplica
+
+    const { rows } = await base.db.query<{ oferta_origen_id: string; oferta_nueva_id: string }>(
+      `SELECT oferta_origen_id, oferta_nueva_id FROM public.oferta_reactivaciones ORDER BY reactivada_en`,
+    );
+    expect(rows).toEqual([
+      { oferta_origen_id: a, oferta_nueva_id: b2 },
+      { oferta_origen_id: a, oferta_nueva_id: c },
+    ]);
+    const { rows: enlaces } = await base.db.query<{ id: string; oferta_origen_id: string | null }>(
+      `SELECT id, oferta_origen_id FROM public.ofertas WHERE id = ANY($1)`,
+      [[a, b2, c]],
+    );
+    expect(Object.fromEntries(enlaces.map((e) => [e.id, e.oferta_origen_id]))).toEqual({ [a]: null, [b2]: a, [c]: a });
   });
 });
