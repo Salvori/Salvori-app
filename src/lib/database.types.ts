@@ -361,6 +361,75 @@ export type Database = {
           },
         ]
       }
+      oferta_reactivaciones: {
+        Row: {
+          cupos: number | null
+          id: string
+          negocio_id: string
+          oferta_anterior_id: string | null
+          oferta_nueva_id: string | null
+          oferta_origen_id: string
+          reactivada_en: string
+          reactivada_por: string | null
+          recogida_desde: string | null
+          recogida_hasta: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cupos?: number | null
+          id?: string
+          negocio_id: string
+          oferta_anterior_id?: string | null
+          oferta_nueva_id?: string | null
+          oferta_origen_id: string
+          reactivada_en?: string
+          reactivada_por?: string | null
+          recogida_desde?: string | null
+          recogida_hasta?: string | null
+        }
+        Update: {
+          cupos?: number | null
+          id?: string
+          negocio_id?: string
+          oferta_anterior_id?: string | null
+          oferta_nueva_id?: string | null
+          oferta_origen_id?: string
+          reactivada_en?: string
+          reactivada_por?: string | null
+          recogida_desde?: string | null
+          recogida_hasta?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "oferta_reactivaciones_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "oferta_reactivaciones_oferta_anterior_id_fkey"
+            columns: ["oferta_anterior_id"]
+            isOneToOne: false
+            referencedRelation: "ofertas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "oferta_reactivaciones_oferta_nueva_id_fkey"
+            columns: ["oferta_nueva_id"]
+            isOneToOne: false
+            referencedRelation: "ofertas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "oferta_reactivaciones_oferta_origen_id_fkey"
+            columns: ["oferta_origen_id"]
+            isOneToOne: false
+            referencedRelation: "ofertas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ofertas: {
         Row: {
           categoria: Database["public"]["Enums"]["categoria"]
@@ -376,6 +445,7 @@ export type Database = {
           id: string
           lleva: number | null
           negocio_id: string
+          oferta_origen_id: string | null
           paga: number | null
           precio_final: number
           precio_habitual: number
@@ -403,6 +473,7 @@ export type Database = {
           id?: string
           lleva?: number | null
           negocio_id: string
+          oferta_origen_id?: string | null
           paga?: number | null
           precio_final: number
           precio_habitual: number
@@ -429,6 +500,7 @@ export type Database = {
           id?: string
           lleva?: number | null
           negocio_id?: string
+          oferta_origen_id?: string | null
           paga?: number | null
           precio_final?: number
           precio_habitual?: number
@@ -447,6 +519,13 @@ export type Database = {
             columns: ["negocio_id"]
             isOneToOne: false
             referencedRelation: "negocios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ofertas_oferta_origen_id_fkey"
+            columns: ["oferta_origen_id"]
+            isOneToOne: false
+            referencedRelation: "ofertas"
             referencedColumns: ["id"]
           },
         ]
@@ -849,6 +928,50 @@ export type Database = {
           id: string
           lleva: number | null
           negocio_id: string
+          oferta_origen_id: string | null
+          paga: number | null
+          precio_final: number
+          precio_habitual: number
+          publicada_por: string | null
+          recogida_desde: string
+          recogida_hasta: string
+          retirada_en: string | null
+          tamano: string | null
+          tiempo_preparacion_min: number | null
+          tipo: Database["public"]["Enums"]["tipo_oferta"]
+          titulo: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ofertas"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      editar_oferta_admin: {
+        Args: {
+          p_contenido: string
+          p_foto_url: string
+          p_oferta_id: string
+          p_precio_final: number
+          p_precio_habitual: number
+          p_titulo: string
+        }
+        Returns: {
+          categoria: Database["public"]["Enums"]["categoria"]
+          contenido: string
+          creado_en: string
+          cupos_disponibles: number
+          cupos_total: number
+          elaborado_en: string | null
+          es_prueba: boolean
+          estado: Database["public"]["Enums"]["estado_oferta"]
+          formato: string
+          foto_url: string
+          id: string
+          lleva: number | null
+          negocio_id: string
+          oferta_origen_id: string | null
           paga: number | null
           precio_final: number
           precio_habitual: number

@@ -235,3 +235,39 @@ export async function cambiarVitrina(form: FormData) {
   revalidatePath(`/admin/negocios/${d.data.negocioId}`);
   revalidatePath("/");
 }
+
+const esquemaEditarOferta = z
+  .object({
+    ofertaId: z.uuid(),
+    negocioId: z.uuid(),
+    titulo: z.string().trim().min(3, "Escribe un título.").max(80, "El título es muy largo."),
+    contenido: z.string().trim().min(5, "Describe exactamente qué recibe el comprador.").max(500),
+    foto: z.string().trim().min(1, "Falta la foto."),
+    precioHabitual: z.coerce.number().int().min(500, "Revisa el precio habitual."),
+    precioFinal: z.coerce.number().int().min(100, "Revisa el precio Salvori."),
+  })
+  .refine((d) => d.precioFinal < d.precioHabitual, { message: "El precio Salvori debe ser menor que el habitual.", path: ["precioFinal"] })
+  .refine((d) => d.foto.startsWith(`${d.negocioId}/`), { message: "La foto no corresponde a este negocio.", path: ["foto"] });
+
+/** Cambia título, descripción, foto y precios de cualquier oferta (función editar_oferta_admin, solo admin). */
+export async function editarOfertaAdmin(_p: EstadoAdmin, form: FormData): Promise<EstadoAdmin> {
+  if (!(await esAdmin())) return { error: "Solo el equipo Salvori puede editar ofertas." };
+  const d = esquemaEditarOferta.safeParse(Object.fromEntries(form));
+  if (!d.success) return { error: d.error.issues[0]?.message ?? "Revisa los datos." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("editar_oferta_admin", {
+    p_oferta_id: d.data.ofertaId,
+    p_titulo: d.data.titulo,
+    p_contenido: d.data.contenido,
+    p_foto_url: d.data.foto,
+    p_precio_habitual: d.data.precioHabitual,
+    p_precio_final: d.data.precioFinal,
+  });
+  if (error) return { error: error.message || "No pudimos guardar los cambios." };
+
+  revalidatePath(`/admin/negocios/${d.data.negocioId}`);
+  revalidatePath("/");
+  revalidatePath(`/oferta/${d.data.ofertaId}`);
+  return { ok: "Cambios guardados." };
+}

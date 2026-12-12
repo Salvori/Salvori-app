@@ -37,3 +37,10 @@ export function hora12(hhmm: string): string {
 export function formatHora(fecha: Date | string): string {
   return hora12(horaInput(fecha));
 }
+
+/** Fecha corta en hora de Colombia: «12 dic». */
+export function formatFecha(fecha: Date | string): string {
+  const partes = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", timeZone: "America/Bogota" }).formatToParts(new Date(fecha));
+  const parte = (tipo: string) => partes.find((x) => x.type === tipo)?.value ?? "";
+  return `${parte("day")} ${parte("month").replace(".", "")}`;
+}

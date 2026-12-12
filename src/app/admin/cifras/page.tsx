@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Download } from "lucide-react";
 import { PERIODOS, desdePeriodo, periodoValido, porcentaje, totales, type MetricaNegocio } from "@/lib/cifras";
-import { formatCOP } from "@/lib/formato";
+import { formatCOP, formatFecha } from "@/lib/formato";
 import { createClient } from "@/lib/supabase/server";
 import { instanteActual } from "@/lib/tiempo";
 import { requerirAdmin } from "../contexto";
@@ -25,14 +25,28 @@ export default async function Cifras(props: PageProps<"/admin/cifras">) {
   const periodo = periodoValido(p);
   const desde = desdePeriodo(periodo, new Date(instanteActual()));
   const supabase = await createClient();
-  const [{ data, error }, { data: disp }] = await Promise.all([
+  let consultaReactivaciones = supabase
+    .from("oferta_reactivaciones")
+    .select("oferta_origen_id, reactivada_en, negocio:negocios(nombre), oferta:ofertas!oferta_reactivaciones_oferta_origen_id_fkey(titulo)")
+    .order("reactivada_en", { ascending: false })
+    .limit(5000);
+  if (desde) consultaReactivaciones = consultaReactivaciones.gte("reactivada_en", desde);
+  const [{ data, error }, { data: disp }, { data: reactivadas }] = await Promise.all([
     supabase.rpc("metricas_negocios", desde ? { p_desde: desde } : {}),
     supabase.rpc("resumen_disponibilidad", desde ? { p_desde: desde } : {}),
+    consultaReactivaciones,
   ]);
   if (error) throw new Error("No pudimos cargar las cifras.");
   const filas = (data ?? []) as MetricaNegocio[];
   const t = totales(filas);
   const d = disp?.[0];
+  // Una fila por oferta original: cuántas veces se reactivó en el periodo y cuándo fue la última.
+  const reactivaciones = new Map<string, { negocio: string; titulo: string; veces: number; ultima: string }>();
+  for (const r of reactivadas ?? []) {
+    const fila = reactivaciones.get(r.oferta_origen_id);
+    if (fila) fila.veces += 1;
+    else reactivaciones.set(r.oferta_origen_id, { negocio: r.negocio?.nombre ?? "—", titulo: r.oferta?.titulo ?? "—", veces: 1, ultima: r.reactivada_en });
+  }
 
   return (
     <>
@@ -88,6 +102,37 @@ export default async function Cifras(props: PageProps<"/admin/cifras">) {
         <a href={`/admin/cifras/disponibilidad?p=${periodo}`} className="mt-2 inline-block text-sm font-semibold text-primary underline underline-offset-4">
           Descargar el detalle de chequeos (CSV)
         </a>
+      </section>
+
+      <section className="mb-6 rounded-2xl bg-card p-4 shadow-card" aria-labelledby="titulo-reactivaciones">
+        <h2 id="titulo-reactivaciones" className="font-display text-lg font-bold text-primary">
+          Reactivaciones
+        </h2>
+        {reactivaciones.size === 0 ? (
+          <p className="mt-1 text-sm text-muted-foreground">No se reactivaron ofertas en este periodo.</p>
+        ) : (
+          <table className="mt-2 w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-muted-foreground">
+                <th className="py-1 font-semibold">Oferta</th>
+                <th className="py-1 text-right font-semibold">Veces</th>
+                <th className="py-1 text-right font-semibold">Última</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {[...reactivaciones.entries()].map(([id, r]) => (
+                <tr key={id} data-reactivacion={id}>
+                  <td className="py-2">
+                    <span className="font-semibold">{r.titulo}</span>
+                    <span className="block text-xs text-muted-foreground">{r.negocio}</span>
+                  </td>
+                  <td className="py-2 text-right font-display font-bold text-primary">{r.veces}</td>
+                  <td className="py-2 text-right text-muted-foreground">{formatFecha(r.ultima)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </section>
 
       <h2 className="mb-2 font-display text-lg font-bold text-primary">Por negocio</h2>

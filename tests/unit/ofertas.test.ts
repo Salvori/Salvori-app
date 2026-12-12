@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mensajeAmigable } from "@/lib/errores";
 import {
+  agruparOfertasAdmin,
   CENTRO_POPAYAN,
   descuento,
   distanciaKm,
@@ -75,5 +76,29 @@ describe("mensajeAmigable", () => {
     expect(mensajeAmigable({ message: "La oferta está fuera del horario de recogida." })).toMatch(/horario/);
     expect(mensajeAmigable({ message: "otra cosa", code: "42501" })).toMatch(/permiso/);
     expect(mensajeAmigable(null)).toMatch(/Intenta de nuevo/);
+  });
+});
+
+describe("agruparOfertasAdmin", () => {
+  const fila = (id: string, titulo: string, origen: string | null = null) => ({ id, titulo, oferta_origen_id: origen });
+
+  it("muestra cada combo una vez (la más reciente) y suma sus reactivaciones", () => {
+    // De la más nueva a la más vieja: «Combo 1» reactivado dos veces (a → b → c) y editado de título en c.
+    const filas = [
+      fila("c", "Combo 1 grande", "a"),
+      fila("x", "Hawaianos"),
+      fila("b", "Combo 1", "a"),
+      fila("y", " hawaianos "), // publicado otra vez a mano, sin reactivar
+      fila("a", "Combo 1"),
+    ];
+    expect(agruparOfertasAdmin(filas, { a: 2 })).toEqual([
+      { oferta: filas[0], reactivaciones: 2 },
+      { oferta: filas[1], reactivaciones: 0 },
+    ]);
+  });
+
+  it("sin reactivaciones deja cada oferta como está", () => {
+    const filas = [fila("1", "Uno"), fila("2", "Dos")];
+    expect(agruparOfertasAdmin(filas).map((g) => g.oferta.id)).toEqual(["1", "2"]);
   });
 });
