@@ -129,7 +129,11 @@ export async function borrarNegocio(negocioId: string) {
 }
 
 /** Los 3 pasos de publicar (foto → promoción y precio → horario). Sirve en /negocio/publicar y /admin/publicar. */
-export async function publicarEnTresPasos(pagina: Page, titulo: string) {
+export async function publicarEnTresPasos(
+  pagina: Page,
+  titulo: string,
+  opciones: { elegirDias?: (pagina: Page) => Promise<void>; boton?: string } = {},
+) {
   // Foto: una imagen generada con el propio navegador.
   const lienzo = await pagina.context().newPage();
   await lienzo.setContent('<div style="width:600px;height:450px;background:linear-gradient(135deg,#F57A35,#F8F5EA)"></div>');
@@ -155,11 +159,12 @@ export async function publicarEnTresPasos(pagina: Page, titulo: string) {
   await pagina.getByLabel("Precio Salvori").fill("8000");
   await expect(pagina.getByText("Descuento de 33%")).toBeVisible();
   await pagina.getByLabel("Cantidad").fill("4");
+  await opciones.elegirDias?.(pagina);
   await pagina.getByRole("button", { name: "Siguiente" }).click();
 
   await expect(pagina.getByText(/elaborado/i)).toHaveCount(0);
   await expect(pagina.getByLabel("Vista previa")).toContainText(titulo);
-  await pagina.getByRole("button", { name: "Publicar oferta" }).click();
+  await pagina.getByRole("button", { name: opciones.boton ?? "Publicar oferta" }).click();
 }
 
 /**

@@ -83,3 +83,14 @@ export function ventanaDeHoy(desde: string, hasta: string, ahora = new Date()): 
   if (new Date(fin) <= ahora) return { error: "La hora de fin ya pasó. Elige una ventana de recogida futura." };
   return { desde: inicio, hasta: fin };
 }
+
+/**
+ * Ventana de la plantilla de una oferta que hoy no sale (solo otros días): la tarea
+ * programada copia de aquí la hora local y la duración, así que puede estar en el pasado.
+ */
+export function ventanaPlantilla(desde: string, hasta: string, ahora = new Date()): { desde: string; hasta: string } {
+  const inicio = hoyALas(desde, 0, ahora);
+  let fin = hoyALas(hasta, 0, ahora);
+  if (new Date(fin) <= new Date(inicio)) fin = hoyALas(hasta, 1, ahora);
+  return { desde: inicio, hasta: fin };
+}

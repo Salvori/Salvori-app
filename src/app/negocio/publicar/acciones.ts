@@ -5,9 +5,11 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { avisarInteresados } from "@/lib/avisos-interesados";
-import { esquemaOferta, ventanaDeHoy } from "@/lib/esquema-oferta";
+import { esquemaOferta, ventanaDeHoy, ventanaPlantilla } from "@/lib/esquema-oferta";
 import { mensajeAmigable } from "@/lib/errores";
 import { mensajePlan } from "@/lib/planes";
+import { diaIsoBogota, horaPublicacionSugerida, normalizarDias } from "@/lib/programacion";
+import { fechaBogota } from "@/lib/tiempo";
 import { createClient } from "@/lib/supabase/server";
 import { origenActual, usuarioActual } from "@/lib/sesion";
 
@@ -24,7 +26,15 @@ export async function publicarOferta(_p: EstadoPublicar, form: FormData): Promis
   // La foto debe estar en la carpeta del negocio (la política de Storage ya lo exige al subirla).
   if (!d.foto.startsWith(`${d.negocioId}/`)) return { error: "La foto no corresponde a este negocio." };
 
-  const ventana = ventanaDeHoy(d.desde, d.hasta);
+  // Días en que sale (ISO). Sin días marcados, solo hoy, como antes.
+  const hoy = diaIsoBogota();
+  const elegidos = normalizarDias(form.getAll("dias"));
+  const dias = elegidos.length > 0 ? elegidos : [hoy];
+  const saleHoy = dias.includes(hoy);
+  const repite = dias.some((x) => x !== hoy);
+
+  // Si hoy no sale, la oferta queda como plantilla (borrador) y la publica la tarea programada.
+  const ventana = saleHoy ? ventanaDeHoy(d.desde, d.hasta) : ventanaPlantilla(d.desde, d.hasta);
   if ("error" in ventana) return ventana;
 
   const supabase = await createClient();
@@ -49,21 +59,43 @@ export async function publicarOferta(_p: EstadoPublicar, form: FormData): Promis
     recogida_desde: ventana.desde,
     recogida_hasta: ventana.hasta,
     tiempo_preparacion_min: d.preparacion ?? null,
-    estado: "activa",
+    estado: saleHoy ? "activa" : "borrador",
     publicada_por: usuario.id,
     es_prueba: negocio.es_prueba,
   }).select("id").single();
   // Límite del plan o mensualidad vencida: el disparador de la base trae el motivo en español.
   if (error) return { error: mensajePlan(error) ?? "No pudimos publicar la oferta. Revisa los datos e intenta de nuevo." };
 
+  // Los otros días la publica sola la tarea programada (pg_cron cada 5 min), a la hora de hoy.
+  let programada = false;
+  if (repite && nueva?.id) {
+    const { error: errorProg } = await supabase.from("oferta_programacion").insert({
+      negocio_id: d.negocioId,
+      plantilla_oferta_id: nueva.id,
+      dias_semana: dias,
+      hora_publicacion: horaPublicacionSugerida(d.desde),
+      activa: true,
+      // La de hoy ya quedó publicada: la tarea no la duplica.
+      ultima_publicacion: saleHoy ? fechaBogota() : null,
+    });
+    programada = !errorProg;
+    if (!programada && !saleHoy) {
+      // Sin programación, la plantilla nunca saldría: se quita y se avisa.
+      await supabase.from("ofertas").delete().eq("id", nueva.id);
+      return { error: "No pudimos programar los días. Intenta de nuevo." };
+    }
+  }
+
   // Correo a los interesados cercanos, después de responder (con tope y máximo uno cada 6 horas).
-  if (nueva?.id) {
+  if (nueva?.id && saleHoy) {
     const origen = await origenActual();
     after(() => avisarInteresados([nueva.id], origen));
   }
 
   const base = d.destino === "admin" ? "/admin/publicar" : "/negocio/ofertas";
-  redirect(`${base}?n=${encodeURIComponent(d.slug)}&publicada=1`);
+  const aviso = saleHoy ? "publicada=1" : "programada=1";
+  const prog = repite ? (programada ? `&dias=${dias.join(",")}` : "&sinprog=1") : "";
+  redirect(`${base}?n=${encodeURIComponent(d.slug)}&${aviso}${prog}`);
 }
 
 /**

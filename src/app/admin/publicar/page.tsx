@@ -4,21 +4,24 @@ import { FormularioPublicar } from "@/app/negocio/publicar/formulario-publicar";
 import { negociosOperables } from "@/lib/roles";
 import { requerirAdmin } from "../contexto";
 import { NavegacionAdmin } from "../navegacion";
+import { cadaDias, normalizarDias } from "@/lib/programacion";
 
 export const metadata: Metadata = { title: "Publicar por un negocio" };
 
 export default async function AdminPublicar(props: PageProps<"/admin/publicar">) {
   const usuario = await requerirAdmin();
-  const { n, publicada } = (await props.searchParams) as { n?: string; publicada?: string };
+  const { n, publicada, programada, dias } = (await props.searchParams) as { n?: string; publicada?: string; programada?: string; dias?: string };
+  const diasAviso = normalizarDias((dias ?? "").split(","));
   const negocios = await negociosOperables(true, usuario.id);
   const negocio = negocios.find((x) => x.slug === n);
 
   return (
     <>
       <NavegacionAdmin actual="/admin/publicar" />
-      {publicada && negocio && (
+      {(publicada || programada) && negocio && (
         <p className="mb-4 rounded-2xl bg-secondary px-4 py-3 font-semibold text-secondary-foreground" role="status">
-          ¡Oferta publicada a nombre de {negocio.nombre}!{" "}
+          ¡Oferta {publicada ? "publicada" : "programada"} a nombre de {negocio.nombre}!
+          {diasAviso.length > 0 && ` ${publicada ? "Se repite" : "Sale"} sola ${cadaDias(diasAviso)}.`}{" "}
           <Link href={`/negocio/ofertas?n=${negocio.slug}`} className="underline underline-offset-4">
             Ver sus ofertas
           </Link>
@@ -50,7 +53,7 @@ export default async function AdminPublicar(props: PageProps<"/admin/publicar">)
             </div>
           </form>
           {negocio ? (
-            <FormularioPublicar key={`${negocio.id}-${publicada ?? ""}`} negocioId={negocio.id} slug={negocio.slug} negocioNombre={negocio.nombre} destino="admin" />
+            <FormularioPublicar key={`${negocio.id}-${publicada ?? programada ?? ""}`} negocioId={negocio.id} slug={negocio.slug} negocioNombre={negocio.nombre} destino="admin" />
           ) : (
             <p className="text-center text-muted-foreground">Elige el negocio para empezar: foto, promoción y horario.</p>
           )}
