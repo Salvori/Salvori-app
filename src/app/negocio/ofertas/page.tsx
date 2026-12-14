@@ -8,7 +8,7 @@ import { urlFoto } from "@/lib/ofertas";
 import { VentanaRecogida } from "@/components/ventana-recogida";
 import { createClient } from "@/lib/supabase/server";
 import { instanteActual } from "@/lib/tiempo";
-import { horaCorta, textoDias } from "@/lib/programacion";
+import { cadaDias, horaCorta, normalizarDias, textoDias } from "@/lib/programacion";
 import { cambiarProgramacion, cerrarOferta } from "../acciones";
 import { contextoNegocio } from "../contexto";
 import { NavegacionNegocio } from "../navegacion";
@@ -18,8 +18,11 @@ export const metadata: Metadata = { title: "Mis ofertas" };
 
 const ESTADO: Record<string, string> = { activa: "Activa", agotada: "Agotada", cerrada: "Cerrada", borrador: "Borrador" };
 
-async function Lista({ searchParams }: { searchParams: Promise<{ n?: string; publicada?: string; editada?: string }> }) {
-  const { n, publicada, editada } = await searchParams;
+type Parametros = { n?: string; publicada?: string; programada?: string; dias?: string; sinprog?: string; editada?: string };
+
+async function Lista({ searchParams }: { searchParams: Promise<Parametros> }) {
+  const { n, publicada, programada, dias, sinprog, editada } = await searchParams;
+  const diasAviso = normalizarDias((dias ?? "").split(","));
   const { negocio, negocios } = await contextoNegocio(n);
   const supabase = await createClient();
   const { data } = await supabase
@@ -46,6 +49,17 @@ async function Lista({ searchParams }: { searchParams: Promise<{ n?: string; pub
       {publicada && (
         <p className="mb-4 rounded-2xl bg-secondary px-4 py-3 font-semibold text-secondary-foreground" role="status">
           ¡Oferta publicada! Ya la ven los compradores cercanos.
+          {diasAviso.length > 0 && ` Se repite sola ${cadaDias(diasAviso)}.`}
+        </p>
+      )}
+      {programada && (
+        <p className="mb-4 rounded-2xl bg-secondary px-4 py-3 font-semibold text-secondary-foreground" role="status">
+          ¡Oferta programada! Sale sola {cadaDias(diasAviso)}.
+        </p>
+      )}
+      {sinprog && (
+        <p className="mb-4 rounded-2xl bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive" role="alert">
+          No pudimos programar los otros días. Hazlo desde «Programar» en la oferta.
         </p>
       )}
       {(programadas ?? []).length > 0 && (
@@ -101,7 +115,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ n?: string; pub
                     {formatCOP(o.precio_final)} <span className="text-muted-foreground line-through">{formatCOP(o.precio_habitual)}</span>
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {o.vigente ? ESTADO[o.estado] : "Cerrada"} · {o.cupos_disponibles}/{o.cupos_total} unidades · <VentanaRecogida desde={o.recogida_desde} hasta={o.recogida_hasta} />
+                    {o.vigente ? ESTADO[o.estado] : o.estado === "borrador" ? "Plantilla programada" : "Cerrada"} · {o.cupos_disponibles}/{o.cupos_total} unidades · <VentanaRecogida desde={o.recogida_desde} hasta={o.recogida_hasta} />
                   </p>
                   <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                     {o.vigente && (
@@ -140,7 +154,7 @@ export default function MisOfertas(props: PageProps<"/negocio/ofertas">) {
       <Cabecera />
       <main className="mx-auto w-full max-w-xl flex-1 px-5 pb-16">
         <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-muted" />}>
-          <Lista searchParams={props.searchParams as Promise<{ n?: string; publicada?: string; editada?: string }>} />
+          <Lista searchParams={props.searchParams as Promise<Parametros>} />
         </Suspense>
       </main>
     </div>

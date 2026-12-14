@@ -2,8 +2,10 @@
 
 import imageCompression from "browser-image-compression";
 import { useActionState, useMemo, useRef, useState } from "react";
-import { Camera, ChevronLeft, Clock } from "lucide-react";
+import { CalendarDays, Camera, ChevronLeft, Clock } from "lucide-react";
 import { AjustarFoto } from "@/components/ajustar-foto";
+import { SelectorDias } from "@/components/selector-dias";
+import { cadaDias, diaIsoBogota, horaPublicacionSugerida, resumenDias } from "@/lib/programacion";
 import { createClient } from "@/lib/supabase/client";
 import { formatCOP, hora12 } from "@/lib/formato";
 import { etiquetaFormato, FORMATO_LABEL, FORMATOS, preciosLlevaPaga, type Formato } from "@/lib/esquema-oferta";
@@ -56,6 +58,9 @@ export function FormularioPublicar({
   const [estado, accion, enviando] = useActionState<EstadoPublicar, FormData>(edicion ? editarOferta : publicarOferta, null);
   const minimoCupos = Math.max(1, edicion?.reservados ?? 0);
   const [paso, setPaso] = useState(1);
+  const [hoy] = useState(() => diaIsoBogota());
+  /** Días en que sale la oferta (ISO). Por defecto solo hoy, como siempre. */
+  const [dias, setDias] = useState<number[]>(() => [hoy]);
   const [foto, setFoto] = useState<{ ruta: string; vista: string } | null>(inicial?.foto ?? null);
   const [subiendo, setSubiendo] = useState(false);
   const [errorFoto, setErrorFoto] = useState<string | null>(null);
@@ -94,7 +99,10 @@ export function FormularioPublicar({
     : { varias: "unidades", reservada: "unidad reservada", reservadas: "unidades reservadas" };
   const pct = habitual > 0 && final > 0 && final < habitual ? descuento(final, habitual) : null;
 
-  const paso2Listo = f.titulo.trim().length >= 3 && f.contenido.trim().length >= 5 && pct !== null && Number(f.cupos) >= minimoCupos && Boolean(f.desde) && Boolean(f.hasta);
+  const horaPublicacion = horaPublicacionSugerida(f.desde || "00:00");
+  const soloHoy = dias.length === 1 && dias[0] === hoy;
+  const sinHoy = !dias.includes(hoy);
+  const paso2Listo = (edicion || dias.length > 0) && f.titulo.trim().length >= 3 && f.contenido.trim().length >= 5 && pct !== null && Number(f.cupos) >= minimoCupos && Boolean(f.desde) && Boolean(f.hasta);
 
   function elegirFoto(e: React.ChangeEvent<HTMLInputElement>) {
     const archivo = e.target.files?.[0];
@@ -147,6 +155,7 @@ export function FormularioPublicar({
       <input type="hidden" name="destino" value={destino} />
       {edicion && <input type="hidden" name="ofertaId" value={edicion.ofertaId} />}
       <input type="hidden" name="foto" value={foto?.ruta ?? ""} />
+      {!edicion && dias.map((d) => <input key={d} type="hidden" name="dias" value={d} />)}
       {Object.entries(f)
         .filter(([k]) => (llevaPaga ? !["precioHabitual", "precioFinal"].includes(k) : !["precioUnitario", "lleva", "paga"].includes(k)))
         .map(([k, v]) => (
@@ -318,6 +327,14 @@ export function FormularioPublicar({
               <input type="time" value={f.hasta} onChange={set("hasta")} className={campo} />
             </label>
           </div>
+          {!edicion && (
+            <div className="flex flex-col gap-2 rounded-2xl bg-card p-4 shadow-card">
+              <SelectorDias valor={dias} onCambio={setDias} hoy={hoy} leyenda="¿Qué días sale esta oferta?" />
+              <p className={`text-sm ${dias.length === 0 ? "font-semibold text-destructive" : "text-muted-foreground"}`} aria-live="polite" data-testid="resumen-dias">
+                {resumenDias(dias, hoy, horaPublicacion)}
+              </p>
+            </div>
+          )}
           {edicion && edicion.reservados > 0 && (
             <p className="-mt-2 text-sm text-muted-foreground">
               Ya hay {edicion.reservados} {edicion.reservados === 1 ? unidad.reservada : unidad.reservadas}: no puedes dejar menos. Las reservas hechas
@@ -375,6 +392,11 @@ export function FormularioPublicar({
               <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                 <Clock className="size-4" aria-hidden /> Recoge de <strong className="text-foreground">{hora12(f.desde)}</strong> a <strong className="text-foreground">{hora12(f.hasta)}</strong> · {Math.max(0, Number(f.cupos) - (edicion?.reservados ?? 0))} {unidad.varias} disponibles
               </p>
+              {!edicion && !soloHoy && (
+                <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
+                  <CalendarDays className="size-4" aria-hidden /> {sinHoy ? "Sale" : "Se repite"} <strong className="text-foreground">{cadaDias(dias)}</strong>
+                </p>
+              )}
             </div>
           </div>
 
@@ -392,7 +414,7 @@ export function FormularioPublicar({
               disabled={enviando}
               className="flex-1 rounded-full bg-accent py-3 font-display text-lg font-extrabold text-accent-foreground disabled:opacity-50"
             >
-              {edicion ? (enviando ? "Guardando…" : "Guardar cambios") : enviando ? "Publicando…" : "Publicar oferta"}
+              {edicion ? (enviando ? "Guardando…" : "Guardar cambios") : enviando ? "Publicando…" : sinHoy ? "Programar oferta" : "Publicar oferta"}
             </button>
           </div>
         </section>
